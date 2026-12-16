@@ -668,3 +668,32 @@ Titik integrasi baterai status bar utama masih belum terverifikasi.
 ### Status
 Audit pemasangan baterai Keyguard selesai.
 Audit baterai status bar utama masih berlangsung.
+
+## Audit: BatteryMeterViewController dan jalur status bar utama
+
+Tanggal: 2026-12-16
+
+### Hasil terverifikasi
+- BatteryMeterViewController ditemukan di:
+  - smali/com/android/systemui/battery/BatteryMeterViewController.smali
+  - BatteryMeterViewController$1 sampai $4
+  - BatteryMeterViewController$Factory
+- Referensi tambahan ditemukan di:
+  - smali/com/android/systemui/dagger/DaggerReferenceGlobalRootComponent$ReferenceSysUIComponentImpl$SwitchingProvider$137.smali
+  - smali_classes2/com/android/systemui/shade/ui/viewmodel/ShadeHeaderViewModel.smali
+  - smali_classes2/com/android/systemui/shade/ui/viewmodel/ShadeHeaderViewModel$createBatteryMeterViewController$1.smali
+- Pencarian literal `BatteryMeterView;` tidak menghasilkan keluaran.
+- PhoneStatusBarViewController ditemukan di:
+  - smali_classes2/com/android/systemui/statusbar/phone/PhoneStatusBarViewController.smali
+  - beserta beberapa class pendamping.
+- Pencarian battery_meter_composable_view dan battery_meter_view di direktori Smali tidak menghasilkan keluaran.
+
+### Kesimpulan
+- BatteryMeterViewController terhubung dengan ShadeHeaderViewModel, tetapi belum terbukti sebagai jalur baterai status bar utama.
+- Jalur baterai status bar utama masih belum teridentifikasi.
+- PhoneStatusBarViewController menjadi kandidat audit selanjutnya.
+- Tidak ada XML atau Smali SystemUI yang diubah.
+- BatteryBar Infinity X tetap harus dipertahankan.
+
+### Langkah berikutnya
+Audit PhoneStatusBarViewController untuk mencari pemasangan view, pengelolaan icon container, dan hubungan dengan status bar icon pipeline. Jangan mengubah file SystemUI sebelum jalur komponen terbukti.
