@@ -1210,3 +1210,32 @@ Jangan mengubah XML atau Smali sebelum jalur pemakaian status bar utama terverif
 - Tidak ada perubahan Smali/XML.
 - Audit saja.
 - Pertahankan pipeline Wi-Fi/mobile dan fitur Infinity X.
+
+## Audit TintedIconManager Factory dan Instance — 16 Desember 2026
+
+### File yang diperiksa
+- smali_classes2/com/android/systemui/statusbar/phone/ui/TintedIconManager$Factory.smali
+- smali_classes2/com/android/systemui/statusbar/phone/ui/TintedIconManager.smali
+- smali_classes2/com/android/systemui/shade/ShadeHeaderController.smali
+- smali_classes2/com/android/systemui/statusbar/phone/KeyguardStatusBarViewController.smali
+- DaggerReferenceGlobalRootComponent$ReferenceSysUIComponentImpl$SwitchingProvider.smali
+- StatusBarRootFactory.smali
+
+### Temuan terverifikasi
+1. TintedIconManager$Factory hanya memiliki constructor dan menyimpan enam dependency:
+   WifiUiAdapter, MobileUiAdapter, MobileContextProvider, MobileUiAdapterKairos, KairosNetwork, dan Application CoroutineScope.
+2. Tidak ditemukan method create() pada Factory.
+3. ShadeHeaderController membuat TintedIconManager secara langsung dengan StatusBarLocation.QS, mengambil dependency dari Factory, menggunakan iconContainer, menyimpan instance ke iconManager, lalu memanggil setTint().
+4. KeyguardStatusBarViewController membuat TintedIconManager dengan StatusBarLocation.KEYGUARD, mengambil dependency dari Factory, dan menyimpan instance ke mTintedIconManager.
+5. TintedIconManager.onIconAdded() menggunakan IconManager.addHolder(), kemudian menerapkan setStaticDrawableColor() dan setDecorColor().
+6. TintedIconManager.setTint() memperbarui warna semua child yang mendukung StatusIconDisplayable serta DemoStatusIcons.
+7. Konstruktor Factory dibuat melalui Dagger ReferenceSysUIComponentImpl SwitchingProvider.
+
+### Kesimpulan
+- Jalur penggunaan TintedIconManager untuk QS dan Keyguard telah terkonfirmasi.
+- Temuan ini belum membuktikan bahwa TintedIconManager digunakan oleh status bar utama.
+- Jalur utama masih perlu ditelusuri melalui DarkIconManager dan Home Status Bar.
+- Belum ada perubahan XML atau Smali. Audit masih bersifat observasi.
+
+### Langkah berikutnya
+Telusuri implementasi DarkIconManager dan pemanggilan addIconGroup pada jalur Home Status Bar untuk mengidentifikasi pengelola ikon status bar utama.
