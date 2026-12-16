@@ -609,3 +609,33 @@ Pertahankan pipeline baterai, sinyal seluler, dan Wi-Fi bawaan Infinity X.
 
 ### Status
 Pemetaan awal selesai. Lokasi integrasi baterai status bar masih perlu ditemukan.
+
+## Audit lokasi integrasi baterai Compose
+
+### Temuan terverifikasi
+- UnifiedBatteryViewBinder memiliki metode bind() dengan parameter:
+  - ComposeView
+  - BatteryViewModel.Factory
+  - Flow
+- Pemanggil binder yang ditemukan:
+  - KeyguardStatusBarViewController.smali
+- BatteryWithPercent() juga dipanggil dari:
+  - ShadeHeaderController$$ExternalSyntheticLambda0.smali
+- Resource ID yang tersedia:
+  - battery_meter_composable_view
+  - battery_meter_view
+
+### Analisis sementara
+- Binder baterai Compose terhubung langsung dengan KeyguardStatusBarViewController.
+- BatteryWithPercent juga digunakan oleh ShadeHeaderController.
+- Lokasi pemasangan baterai pada status bar utama belum dipastikan.
+- Belum boleh menyimpulkan bahwa binder Keyguard merupakan titik integrasi status bar utama.
+
+### Keputusan
+- Tidak mengubah XML maupun Smali.
+- Mempertahankan pipeline baterai bawaan Infinity X.
+- Audit berikutnya memeriksa referensi kedua ID baterai dan pemanggilan binder untuk memastikan lokasi masing-masing.
+
+### Status
+Audit awal lokasi baterai Compose selesai.
+Titik integrasi baterai status bar utama masih belum terverifikasi.
