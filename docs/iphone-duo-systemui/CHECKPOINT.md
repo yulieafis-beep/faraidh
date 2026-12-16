@@ -1,0 +1,205 @@
+# CHECKPOINT INDUK
+# Port iPhone Duo Kw (A10) ke SystemUI Android 17
+
+Tanggal checkpoint: 16 Desember 2026
+
+## 1. Tujuan proyek
+
+Port tampilan status bar iPhone Duo Kw (A10) ke SystemUI asli Redmi Note 7 (Lavender) yang menggunakan Project Infinity X Android 17.
+
+Metode yang dipilih:
+- Modifikasi langsung SystemUI.apk.
+- Tidak membuat modul KernelSU, Magisk, atau Xposed.
+- Mempertahankan fitur dan stabilitas bawaan Project Infinity X.
+- Seluruh pekerjaan dilakukan melalui HP menggunakan Termux dan APKTool M.
+- Audit dilakukan bertahap sebelum mengubah file apa pun.
+
+## 2. Perangkat dan lingkungan
+
+- Perangkat: Redmi Note 7 (Lavender)
+- ROM: Project Infinity X v4.2 Unofficial
+- Android: 17
+- Kernel: SONiX-Rc6
+- Versi kernel yang pernah dicatat: 4.19.325
+- RAM: 4 GB
+- Root: KernelSU ZL 32696
+- Lingkungan kerja: Termux di Android
+- Tidak menggunakan PC.
+
+## 3. Lokasi kerja
+
+Repository checkpoint:
+https://github.com/yulieafis-beep/faraidh
+
+Branch: main
+
+Clone lokal:
+~/faraidh-systemui-checkpoints
+
+Dokumen induk:
+docs/iphone-duo-systemui/CHECKPOINT.md
+
+Folder SystemUI hasil decompile:
+~/yuli-bar/SystemUI_decompiled
+
+APK SystemUI asli:
+ /system_ext/priv-app/SystemUI/SystemUI.apk
+
+Catatan:
+Folder proyek lama tidak boleh diubah remote Git-nya atau dicampur dengan repository checkpoint. Repository faraidh digunakan khusus untuk menyimpan dokumen checkpoint. Jangan mengunggah APK atau folder decompile ke repository ini.
+
+## 4. Panduan iPhone Duo A10
+
+Arsip panduan yang pernah diberikan berisi antara lain:
+- classes.dex
+- system_icons.xml
+- Guide.xml
+- Drawable XML untuk Wi-Fi, airplane, signal, dan ikon terkait.
+
+Nama class yang ditemukan dalam panduan:
+- IPhoneDuoBatteryView
+- IPhoneDuoNetworkView
+- HideLayout
+- ShowLayout
+- NetworkTrafficSB
+- BatteryMeterView
+
+Nama pengaturan yang ditemukan:
+- iphone_duo_status_bar_icon
+- iphone_duo_battery_percent
+- iphone_duo_battery_rainbow
+- iphone_duo_charging_anim
+
+Catatan audit panduan:
+- Guide.xml memiliki deklarasi ganda iphone_duo_charging_anim_title.
+- Referensi iphone_duo_charging_anim_summary tidak ditemukan di Guide.xml.
+- classes.dex menunjukkan bahwa implementasi membutuhkan integrasi kode/DEX, bukan sekadar menyalin XML.
+- Detail integrasi harus diperiksa terhadap SystemUI target sebelum diterapkan.
+
+## 5. Hasil audit SystemUI target
+
+Folder hasil decompile tersedia:
+~/yuli-bar/SystemUI_decompiled
+
+Isi utama yang telah dikonfirmasi:
+- AndroidManifest.xml
+- apktool.yml
+- original/
+- res/
+- smali/
+- smali_classes2/
+- smali_classes3/
+- unknown/
+
+Daftar layout relevan yang ditemukan:
+- res/layout/status_bar.xml
+- res/layout/system_icons.xml
+- res/layout/super_status_bar.xml
+- res/layout/status_bar_wifi_group_inner.xml
+- res/layout/status_bar_mobile_signal_group_inner.xml
+- res/layout/status_bar_mobile_signal_group_new.xml
+- res/layout/new_status_bar_wifi_group.xml
+- res/layout/keyguard_status_bar.xml
+
+### 5.1 system_icons.xml
+
+Lokasi:
+res/layout/system_icons.xml
+
+Struktur yang sudah diperiksa:
+- Root: LinearLayout dengan ID system_icons.
+- Anak pertama: StatusIconContainer dengan ID statusIcons.
+- Anak kedua: AlphaOptimizedLinearLayout dengan ID right_clock_layout.
+- Di dalam right_clock_layout terdapat Clock dengan ID clock_right.
+- clock_right memiliki visibility gone.
+
+### 5.2 status_bar.xml
+
+Lokasi:
+res/layout/status_bar.xml
+
+Hasil pencarian BatteryMeterView dan ID battery:
+- Ditemukan com.android.systemui.infinity.batterybar.BatteryBarController.
+- ID: battery_bar.
+- Tinggi: 1.0dp.
+- Lokasi: res/layout/status_bar.xml.
+
+Temuan ini perlu diperiksa lebih lanjut agar modifikasi tidak merusak fitur battery bar bawaan Infinity X.
+
+### 5.3 Audit Smali
+
+Pencarian nama class:
+- BatteryMeterView
+- HideLayout
+- ShowLayout
+- IPhoneDuoBatteryView
+- IPhoneDuoNetworkView
+- NetworkTrafficSB
+
+Hasil:
+- Class standar BatteryMeterViewController ditemukan.
+- Class HideLayout, ShowLayout, IPhoneDuoBatteryView, IPhoneDuoNetworkView, dan NetworkTrafficSB belum ditemukan dalam folder Smali target berdasarkan pencarian yang telah dilakukan.
+
+BatteryMeterViewController ditemukan di area:
+- smali/com/android/systemui/battery/
+- smali_classes2/com/android/systemui/shade/ui/viewmodel/
+
+Belum ada integrasi kode iPhone Duo yang diterapkan.
+
+## 6. Status pekerjaan
+
+Status: AUDIT AWAL
+
+Sudah dilakukan:
+- Menentukan target porting.
+- Menentukan metode modifikasi langsung SystemUI.apk.
+- Memastikan folder decompile tersedia.
+- Mengidentifikasi layout status bar dan system icons.
+- Mengidentifikasi BatteryBarController milik Infinity X.
+- Melakukan pencarian awal class terkait baterai dan jaringan.
+- Membuat clone repository checkpoint terpisah.
+
+Belum dilakukan:
+- Mengubah XML SystemUI.
+- Menambahkan resource iPhone Duo.
+- Mengintegrasikan class atau DEX iPhone Duo.
+- Mengubah Smali.
+- Build ulang SystemUI.apk.
+- Sign dan uji hasil modifikasi.
+
+Tidak ada perubahan SystemUI yang dilakukan dalam tahap audit ini.
+
+## 7. Langkah berikutnya
+
+Lanjutkan audit BatteryBarController dan isi status_bar.xml.
+
+Jalankan:
+
+cd ~/yuli-bar/SystemUI_decompiled
+
+sed -n '1,55p' res/layout/status_bar.xml
+
+Kemudian:
+
+find smali smali_classes2 smali_classes3 \
+-path '*infinity*batterybar*' -type f
+
+Kirim seluruh output Termux untuk dianalisis.
+
+Setelah hasil dianalisis:
+1. Perbarui dokumen checkpoint induk ini.
+2. Berikan perintah Git untuk commit dan push.
+3. Tunggu konfirmasi push berhasil.
+4. Baru lanjut ke tahap audit berikutnya.
+
+## 8. Aturan kerja proyek
+
+- Satu langkah audit dalam satu siklus.
+- Jangan menebak struktur SystemUI; periksa berdasarkan output nyata.
+- Jangan mengubah file sebelum audit yang diperlukan selesai.
+- Jangan menghapus fitur bawaan Infinity X tanpa alasan teknis yang terverifikasi.
+- Jangan mengulang decompile jika folder hasil decompile masih tersedia.
+- Setiap temuan penting harus dicatat di dokumen checkpoint induk.
+- Gunakan commit Git sebagai riwayat perkembangan.
+- Jangan mengklaim checkpoint sudah tersimpan di GitHub sebelum push berhasil dikonfirmasi.
+
