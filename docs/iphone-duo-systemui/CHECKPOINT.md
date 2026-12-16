@@ -377,3 +377,73 @@ Belum ada perubahan pada file SystemUI.
 
 Periksa sisa implementasi BatteryBarController.smali, BatteryBar.smali, serta receiver internalnya untuk mengetahui lifecycle, konfigurasi TunerService, dan pembaruan tampilan baterai.
 
+
+## 11. Audit lanjutan BatteryBar lifecycle dan receiver
+
+Tanggal: 16 Desember 2026
+
+### 11.1 BatteryBarController lifecycle
+
+onAttachedToWindow():
+- Memeriksa status mAttached.
+- Menentukan orientasi berdasarkan layout height.
+- Mendaftarkan receiver BATTERY_CHANGED.
+- Mengambil TunerServiceImpl melalui Dependency.
+- Mendaftarkan tiga pengaturan:
+  - system:statusbar_battery_bar
+  - system:statusbar_battery_bar_style
+  - system:statusbar_battery_bar_thickness
+
+onDetachedFromWindow():
+- Menghapus listener TunerService.
+- Membatalkan receiver.
+
+onConfigurationChanged():
+- Menjadwalkan Runnable setelah 500 ms untuk pembaruan konfigurasi.
+
+onTuningChanged():
+- Memproses pengaturan lokasi, style, dan thickness.
+- Output pemeriksaan belum mencakup seluruh method.
+
+### 11.2 BatteryBar konfigurasi
+
+Pengaturan TunerService yang ditemukan:
+- system:statusbar_battery_bar
+- system:statusbar_battery_bar_color
+- system:statusbar_battery_bar_charging_color
+- system:statusbar_battery_bar_battery_low_color
+- system:statusbar_battery_bar_animate
+- system:statusbar_battery_bar_enable_charging_color
+- system:statusbar_battery_bar_blend_color
+- system:statusbar_battery_bar_blend_color_reverse
+
+### 11.3 Receiver
+
+BatteryBarController$1:
+- Menerima BATTERY_CHANGED.
+- Membaca level dan status charging.
+- Menyimpan last_battery_level pada SharedPreferences status_bar.
+
+BatteryBar$1:
+- Menerima BATTERY_CHANGED, SCREEN_OFF, dan SCREEN_ON.
+- Memperbarui level baterai.
+- Mengatur animasi charging.
+- Menghentikan animasi ketika layar mati.
+- Dapat memulai animasi kembali ketika layar menyala jika sedang charging dan level belum 100%.
+
+### 11.4 Kesimpulan
+
+Battery Bar Infinity X merupakan subsistem mandiri yang terhubung dengan TunerService dan broadcast baterai.
+
+Keputusan:
+- Pertahankan implementasi Battery Bar bawaan.
+- Jangan menghapus receiver atau pengaturan TunerService.
+- Integrasi iPhone Duo harus mempertimbangkan subsistem ini.
+
+Pemeriksaan beberapa method masih belum lengkap karena output terminal belum menampilkan keseluruhan file.
+
+Belum ada perubahan SystemUI.
+
+### 11.5 Langkah berikutnya
+
+Audit sisa method BatteryBarController, BatteryBar, serta Runnable BatteryBarController$2.smali untuk melengkapi pemahaman lifecycle dan pembaruan konfigurasi.
