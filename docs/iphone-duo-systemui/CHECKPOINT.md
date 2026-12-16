@@ -1155,3 +1155,22 @@ Build tersebut adalah aplikasi Faraidh, bukan build atau pengujian SystemUI.
 Audit pola instansiasi dan factory DarkIconManager serta TintedIconManager.
 Prioritaskan Dagger SwitchingProvider dan StatusBarRootFactory.
 Jangan mengubah XML atau Smali sebelum jalur pemakaian status bar utama terverifikasi.
+
+## Audit StatusBarRootFactory dan StatusBarRootKt — 16 Desember 2026
+
+### Temuan terverifikasi
+- StatusBarRootFactory memiliki dependency darkIconManagerFactory bertipe SwitchingProvider$41 dan tintedIconManagerFactory bertipe TintedIconManager$Factory.
+- StatusBarRootFactory$$ExternalSyntheticLambda0 meneruskan kedua dependency tersebut ke StatusBarRootKt.StatusBarRoot().
+- StatusBarRootKt memiliki parameter DarkIconManager provider dan TintedIconManager.Factory.
+- StatusBarRootKt$$ExternalSyntheticLambda5 menyimpan kedua dependency tersebut dan meneruskannya kembali ke StatusBarRootKt.StatusBarRoot().
+- Jalur Compose StatusBarRoot dengan demikian terhubung ke kedua factory pengelola ikon.
+- Belum terbukti dari audit ini kapan instance masing-masing factory dibuat, bagaimana dipasang, dan apakah keduanya dipakai pada status bar utama.
+
+### Keputusan
+- Belum mengubah Smali atau XML.
+- Jangan mengganti atau menghapus jalur DarkIconManager maupun TintedIconManager sebelum alur pemanggilan dan lifecycle-nya terbukti.
+- Audit berikutnya harus menelusuri pemakaian kedua factory di dalam body StatusBarRootKt dan implementasi factory/provider.
+
+### Status proyek
+- Audit integrasi ikon status bar masih berlangsung.
+- BatteryBar dan pipeline Wi-Fi/mobile harus tetap dipertahankan.
