@@ -1298,3 +1298,23 @@ Pemrosesan perubahan block list dilanjutkan melalui collector turunan. Implement
 Audit HomeStatusBarIconBlockListBinder$bind$1$1$1.smali.
 
 Belum ada perubahan XML atau Smali.
+
+## Audit Home Status Bar Block List Collector — 16 Desember 2026
+
+### File
+HomeStatusBarIconBlockListBinder$bind$1$1$1.smali
+
+### Temuan terverifikasi
+1. Collector hanya memiliki method emit(Object, Continuation).
+2. Collector menyimpan referensi DarkIconManager.
+3. Method emit() mengambil daftar dari Flow.
+4. Method emit() memanggil IconManager.setBlockList(List).
+5. Alur block list Home Status Bar kini terkonfirmasi dari Flow.collect() sampai setBlockList().
+
+### Kesimpulan
+HomeStatusBarIconBlockListBinder menghubungkan perubahan daftar ikon yang diblokir dengan DarkIconManager melalui Flow collector. Lifecycle manager ditangani oleh coroutine binder sebelumnya.
+
+### Langkah berikutnya
+Audit implementasi IconManager.setBlockList() untuk memahami dampaknya terhadap ikon yang ditampilkan dan diblokir.
+
+Belum ada perubahan XML atau Smali.
