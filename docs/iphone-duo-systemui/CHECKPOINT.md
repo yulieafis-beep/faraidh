@@ -1710,3 +1710,56 @@ Method ini merupakan titik penerapan akhir hasil pemuatan gambar:
 
 ### Target audit berikutnya
 Telusuri pemanggil `access$loadImage()` dan lifecycle pemuatan gambar pada BigPictureIconManager untuk memahami kondisi pemicu dan pengelolaan hasilnya.
+
+---
+
+## Audit Referensi Pemanggil access$loadImage() — 17 Desember 2026
+
+### File yang diperiksa
+Direktori:
+`smali_classes2/com/android/systemui/statusbar/notification/row/`
+
+### Hasil pencarian
+Ditemukan dua referensi pemanggilan `access$loadImage()`:
+
+1. `BigPictureIconManager$loadImage$1.smali`
+   - Memanggil `access$loadImage()` dari `invokeSuspend()`.
+   - Merupakan bagian continuation/state machine coroutine `loadImage`.
+
+2. `BigPictureIconManager$startLoadingJob$1.smali`
+   - Memanggil `access$loadImage()` pada baris sekitar 244.
+   - Merupakan lambda dari `startLoadingJob()`.
+   - Isi dan kondisi pemanggilannya belum diaudit.
+
+Definisi method berada di:
+`BigPictureIconManager.smali`, sekitar baris 82.
+
+### Daftar method BigPictureIconManager
+- `access$applyDrawableAndState()`
+- `access$loadImage()`
+- `createPlaceHolder()`
+- `skipLazyLoading()`
+- `dump()`
+- `loadImageSync()`
+- `onViewShown()`
+- `updateIcon()`
+
+### Kesimpulan
+Rantai pemuatan gambar sudah ditelusuri sampai penerapan drawable. Pencarian referensi menunjukkan `startLoadingJob$1` sebagai target penting untuk memahami jalur pemicu pemuatan gambar.
+
+Belum dapat dipastikan kondisi pemicu, pembatalan job, atau hubungan lifecycle sebelum isi lambda dan method terkait diperiksa.
+
+### Status
+- Audit loadImageSync() selesai.
+- Audit lambda background selesai.
+- Audit lambda main dispatcher selesai.
+- Audit access$applyDrawableAndState() selesai.
+- Referensi pemanggil access$loadImage() berhasil diidentifikasi.
+- Belum ada perubahan Smali/XML.
+- Belum ada hook, build, atau pengujian runtime.
+
+### Target audit berikutnya
+Periksa isi:
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$startLoadingJob$1.smali`
+
+Fokus pada constructor, field, create(), invoke(), dan invokeSuspend().
