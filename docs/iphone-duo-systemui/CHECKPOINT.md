@@ -1890,3 +1890,51 @@ Belum ada perubahan Smali/XML, hook, build, atau pengujian runtime.
 
 ### Langkah berikutnya
 Lanjutkan audit `updateIcon()` dari bagian setelah output terakhir, termasuk seluruh cabang dan target label sampai `.end method`. Jangan melakukan modifikasi sebelum audit selesai.
+
+---
+
+## Audit lengkap BigPictureIconManager.updateIcon() — 17 Desember 2026
+
+### File
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
+
+Metode: baris 867–1101.
+
+### Temuan terverifikasi
+
+1. Menyimpan parameter NotificationDrawableConsumer ke field `drawableConsumer`.
+
+2. Membatalkan `lastLoadingJob` melalui `JobSupport.cancel(null)` jika tersedia.
+
+3. Jika icon bernilai null, melewati proses pemuatan dan melanjutkan ke pembuatan Runnable dengan hasil drawable/state null.
+
+4. Jika `viewShown == false`:
+   - Memeriksa `skipLazyLoading(icon)`.
+   - Jika true, langsung menjalankan `loadImageSync(icon)`.
+   - Jika false, memeriksa tipe icon.
+   - Tipe 4 dan 6 menggunakan ContentResolver, `ImageDecoder.createSource()` dan `decodeHeader()` untuk memperoleh ukuran gambar.
+   - Exception saat membaca header ditangani dan dicatat menggunakan `Log.w` dengan tag `ImageLoader`.
+   - Ukuran gambar dibandingkan dengan `maxWidth` dan `maxHeight`.
+   - Jika melebihi batas, skala dihitung menggunakan nilai minimum rasio batas lebar dan batas tinggi. Dimensi baru dihitung secara proporsional.
+   - Memanggil `createPlaceHolder(icon, size)` untuk membentuk placeholder.
+   - Jika placeholder tidak tersedia, menjalankan `loadImageSync(icon)`.
+   - Jika placeholder tersedia, hasil placeholder dipertahankan tanpa langsung memuat gambar penuh.
+
+5. Jika `viewShown == true`, langsung menjalankan `loadImageSync(icon)`.
+
+6. Pada akhir metode:
+   - Membuat `BigPictureIconManager$updateIcon$1`.
+   - Menyimpan referensi manager pada `this$0`.
+   - Menyimpan Pair drawable/state pada `$drawableAndState`.
+   - Mengembalikan objek tersebut sebagai Runnable.
+
+### Kesimpulan
+`updateIcon()` merupakan pengatur jalur pemuatan gambar berdasarkan visibilitas tampilan. Ketika tampilan belum terlihat, metode dapat membuat placeholder berdasarkan ukuran gambar dan menunda pemuatan gambar penuh. Ketika tampilan sudah terlihat atau lazy loading dilewati, gambar dimuat secara sinkron.
+
+Metode juga membatalkan job sebelumnya sebelum memproses icon baru.
+
+### Batas audit
+Perilaku eksekusi Runnable `BigPictureIconManager$updateIcon$1` belum diperiksa. Belum ada perubahan Smali/XML, hook, build, atau runtime test.
+
+### Langkah berikutnya
+Audit `BigPictureIconManager$updateIcon$1.smali` untuk memastikan bagaimana Pair drawable/state diterapkan ketika Runnable dijalankan.
