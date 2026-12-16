@@ -987,3 +987,31 @@ Tanggal: 16 Desember 2026
 2. Temukan implementasi konkret `onIconAdded()`.
 3. Audit bagaimana holder tipe 0, 3, 4, 5, dan 6 dibuat dan dimasukkan ke dalam icon group.
 4. Catat hasil audit sebelum menentukan titik integrasi iPhone Duo.
+
+---
+
+## ATURAN WAJIB ALUR KERJA AUDIT
+
+Aturan ini berlaku untuk seluruh proses porting iPhone Duo ke SystemUI Project Infinity X Android 17.
+
+Setiap satu tahap audit wajib mengikuti urutan berikut:
+
+1. Assistant memberikan satu perintah audit Termux.
+2. User menjalankan perintah dan mengirimkan hasilnya.
+3. Assistant menganalisis hasil audit yang diterima.
+4. Assistant wajib membuat satu paket perintah yang mencakup:
+   - Menambahkan hasil dan temuan terverifikasi ke file checkpoint induk ini.
+   - Git add.
+   - Git commit.
+   - Git push ke repository GitHub.
+5. Assistant berhenti dan menunggu konfirmasi user.
+6. Jika user menjawab "lanjut", anggap checkpoint telah berhasil di-commit dan di-push. Jangan meminta konfirmasi ulang. Baru setelah itu berikan satu perintah audit berikutnya.
+
+KETENTUAN PENTING:
+- Tahap checkpoint dan Git commit/push wajib digabung dalam satu paket perintah.
+- Jangan memberikan perintah audit berikutnya sebelum user mengonfirmasi "lanjut".
+- Jangan melewati tahap checkpoint setelah menerima hasil audit.
+- Gunakan satu file induk: docs/iphone-duo-systemui/CHECKPOINT.md.
+- Jangan membuat file checkpoint terpisah untuk setiap audit.
+- Jangan mengklaim checkpoint berhasil disimpan atau di-push sebelum ada konfirmasi.
+- Pertahankan aturan ini ketika melanjutkan proyek di percakapan baru.
