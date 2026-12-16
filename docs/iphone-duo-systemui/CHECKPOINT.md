@@ -1279,3 +1279,22 @@ DarkIconManager merupakan pengelola ikon pada jalur Home Status Bar yang terhubu
 Audit HomeStatusBarIconBlockListBinder$bind$1$1.smali untuk mengetahui bagaimana perubahan block list diterapkan kepada DarkIconManager.
 
 Belum ada perubahan XML atau Smali.
+
+## Audit Home Status Bar Block List Flow Collector — 16 Desember 2026
+
+### File
+HomeStatusBarIconBlockListBinder$bind$1$1.smali
+
+### Temuan terverifikasi
+1. Lambda menyimpan referensi DarkIconManager.
+2. invokeSuspend() membuat collector HomeStatusBarIconBlockListBinder$bind$1$1$1.
+3. Flow.collect() dipanggil pada baris 113 untuk mengumpulkan perubahan block list.
+4. Tidak ditemukan pemanggilan langsung setBlockList() pada lambda ini.
+
+### Kesimpulan
+Pemrosesan perubahan block list dilanjutkan melalui collector turunan. Implementasi penerapan perubahan belum teridentifikasi.
+
+### Langkah berikutnya
+Audit HomeStatusBarIconBlockListBinder$bind$1$1$1.smali.
+
+Belum ada perubahan XML atau Smali.
