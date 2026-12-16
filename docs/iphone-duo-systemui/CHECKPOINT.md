@@ -541,3 +541,25 @@ Catatan: indeks metode sudah diperiksa sampai akhir file. Implementasi isRunning
 Komponen BatteryBar Infinity X memiliki pengelolaan lifecycle, konfigurasi, progress, warna, dan animasi charging sendiri. Komponen ini harus dipertahankan selama integrasi iPhone Duo.
 
 Belum ada modifikasi pada SystemUI asli maupun hasil decompile.
+
+## Audit final BatteryBar — isRunning dan constructor
+
+### isRunning()
+Mengembalikan nilai boolean dari field isAnimating.
+- true: animasi berjalan.
+- false: animasi tidak berjalan.
+
+### Constructor BatteryBar
+Nilai awal yang terverifikasi:
+- mBatteryLevel = 0
+- mBatteryCharging = false
+- shouldAnimateCharging = true
+- isAnimating = false
+- vertical = false
+- Membuat instance BatteryBar$1 sebagai receiver.
+- Menerima level baterai, status charging, dan orientasi melalui parameter constructor.
+
+### Status akhir audit BatteryBar
+Pemeriksaan metode BatteryBar dan BatteryBarController telah selesai berdasarkan hasil Smali yang diberikan.
+Keputusan: pertahankan implementasi BatteryBar Infinity X saat porting iPhone Duo.
+Tidak ada modifikasi SystemUI yang dilakukan selama audit.
