@@ -958,3 +958,32 @@ Tidak ada perubahan XML atau Smali SystemUI.
 
 ### Langkah berikutnya
 Audit IconManager.onIconAdded() untuk memetakan proses pembuatan view berdasarkan tipe holder dan menemukan jalur lifecycle ikon modern.
+
+---
+
+## Audit Terbaru — IconManager.onIconAdded()
+
+Tanggal: 16 Desember 2026
+
+### Temuan terverifikasi
+- File `IconManager.smali` berada di:
+  `smali_classes2/com/android/systemui/statusbar/phone/ui/IconManager.smali`
+- Method `onIconAdded(ILjava/lang/String;ZLcom/android/systemui/statusbar/phone/StatusBarIconHolder;)V` pada `IconManager` bersifat abstract.
+- Karena abstract, implementasi sebenarnya berada pada class turunan `IconManager`.
+- Method terkait yang sudah ditemukan:
+  - `addHolder()`
+  - `destroy()`
+  - `onRemoveIcon()`
+  - `onSetIcon()`
+- Implementasi konkret `onIconAdded()` belum ditemukan dan masih harus diaudit.
+
+### Status pengerjaan
+- Belum ada perubahan pada XML atau Smali SystemUI.
+- Audit integrasi iPhone Duo belum selesai.
+- Belum ada keputusan untuk mengubah jalur `IconManager`.
+
+### Langkah berikutnya
+1. Temukan class turunan `IconManager`.
+2. Temukan implementasi konkret `onIconAdded()`.
+3. Audit bagaimana holder tipe 0, 3, 4, 5, dan 6 dibuat dan dimasukkan ke dalam icon group.
+4. Catat hasil audit sebelum menentukan titik integrasi iPhone Duo.
