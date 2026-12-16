@@ -891,3 +891,43 @@ Tidak ada perubahan XML atau Smali SystemUI.
 
 ### Langkah berikutnya
 Audit handleSet(), addIconGroup(), dan refreshIconGroups() pada StatusBarIconControllerImpl.
+
+## Audit StatusBarIconControllerImpl
+
+File:
+smali_classes2/com/android/systemui/statusbar/phone/ui/StatusBarIconControllerImpl.smali
+
+### addIconGroup()
+
+- Mendaftarkan IconManager ke mIconGroups.
+- Mengatur mController pada IconManager.
+- Mengambil ukuran ikon dari resource 0x105037e.
+- Mengiterasi mViewOnlySlots pada StatusBarIconList.
+- Mengambil holder dan menghitung posisi melalui getViewIndex().
+- Memasang view melalui IconManager.onIconAdded().
+
+### handleSet()
+
+- Menghitung posisi holder menggunakan StatusBarIconList.getViewIndex().
+- Meneruskan indeks dan StatusBarIconHolder ke seluruh mIconGroups menggunakan ArrayList.forEach().
+- Callback yang menangani pembaruan diteruskan melalui ExternalSyntheticLambda0.
+- Isi callback belum diaudit.
+
+### refreshIconGroups()
+
+- Mengiterasi mIconGroups dari indeks terakhir.
+- Memeriksa display ID dari context masing-masing group.
+- Jika display ID cocok, memanggil IconManager.destroy().
+- Menghapus group lama dari mIconGroups.
+- Mendaftarkan kembali group melalui addIconGroup().
+
+### Kesimpulan
+StatusBarIconControllerImpl mengatur registrasi IconManager, distribusi perubahan holder, dan pembangunan ulang group berdasarkan display.
+Lifecycle destroy dan add ulang harus dipertahankan dalam integrasi iPhone Duo.
+Callback handleSet belum diperiksa.
+
+### Status perubahan
+Tidak ada perubahan XML atau Smali SystemUI.
+
+### Langkah berikutnya
+Audit ExternalSyntheticLambda0 milik StatusBarIconControllerImpl untuk memastikan method IconManager yang dipanggil ketika handleSet menerima perubahan holder.
