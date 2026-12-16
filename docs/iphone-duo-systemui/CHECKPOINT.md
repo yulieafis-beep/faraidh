@@ -203,3 +203,71 @@ Setelah hasil dianalisis:
 - Gunakan commit Git sebagai riwayat perkembangan.
 - Jangan mengklaim checkpoint sudah tersimpan di GitHub sebelum push berhasil dikonfirmasi.
 
+
+## 9. Audit lanjutan: status_bar.xml dan BatteryBarController
+
+Tanggal: 16 Desember 2026
+
+Hasil pemeriksaan langsung dari folder decompile:
+
+### 9.1 Struktur status_bar.xml
+
+Root:
+- PhoneStatusBarView
+- ID: status_bar
+
+Susunan status bar:
+- status_bar_start_side_container
+  - status_bar_start_side_content
+  - status_bar_start_side_except_heads_up
+  - operator_name_stub
+  - statusbar_logo
+  - clock
+  - notification_icon_area
+- cutout_space_view
+- status_bar_end_side_container
+  - status_bar_end_side_content
+  - network_traffic_holder
+  - user_switcher_container
+  - system_icons
+  - statusbar_logo_right
+- centered_area
+  - clock_center
+- battery_bar
+
+BatteryBarController:
+- Class: com.android.systemui.infinity.batterybar.BatteryBarController
+- ID: battery_bar
+- Width: match_parent
+- Height: 1.0dp
+- Berada sebagai elemen langsung di dalam PhoneStatusBarView.
+
+Temuan: BatteryBarController merupakan elemen terpisah dari system_icons. Fungsi internal dan perilaku tampilannya belum dipastikan; perlu membaca Smali.
+
+### 9.2 File Smali Battery Bar
+
+Ditemukan lima file:
+
+- smali/com/android/systemui/infinity/batterybar/BatteryBar.smali
+- smali/com/android/systemui/infinity/batterybar/BatteryBarController.smali
+- smali/com/android/systemui/infinity/batterybar/BatteryBarController$1.smali
+- smali/com/android/systemui/infinity/batterybar/BatteryBarController$2.smali
+- smali/com/android/systemui/infinity/batterybar/BatteryBar$1.smali
+
+### 9.3 Kesimpulan sementara
+
+- Struktur status bar Android 17 sudah diperiksa.
+- Titik BatteryBarController sudah diketahui.
+- File implementasi Battery Bar Infinity X sudah ditemukan.
+- Belum ada perubahan XML atau Smali.
+- Belum dipastikan apakah BatteryBarController berinteraksi dengan ikon baterai standar.
+
+### 9.4 Langkah audit berikutnya
+
+Periksa implementasi:
+- BatteryBarController.smali
+- BatteryBar.smali
+
+Tujuan:
+Memahami lifecycle, fungsi, dan ketergantungan Battery Bar bawaan sebelum menentukan strategi integrasi iPhone Duo.
+
