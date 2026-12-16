@@ -1476,3 +1476,15 @@ Audit `loadImageSync()` masih parsial. Belum ada perubahan Smali/XML atau penguj
 
 ### Target berikutnya
 Baca kelanjutan method `loadImageSync()` mulai sekitar baris 520 sampai `.end method`.
+
+### Tambahan audit lanjutan loadImageSync() — 17 Desember 2026
+
+Output lanjutan mengonfirmasi:
+1. Jalur resource (`pswitch_3`) menggunakan `resolveResourcesForIcon(context, icon)`.
+2. Jika Resources tersedia, resource ID digunakan untuk membuat `ImageDecoder.Source`.
+3. Source diproses melalui `ImageLoaderImpl.loadDrawableSync(source, maxWidth, maxHeight)`.
+4. Jika hasil decoding null atau Resources tidak tersedia, method mencoba fallback `Icon.loadDrawable(context)`.
+5. Jika fallback juga null, method mulai membentuk pesan `Failed to load drawable for ...` untuk log `ImageLoader`.
+
+### Batas audit terbaru
+Output masih berhenti di tengah blok pembentukan pesan peringatan. Belum terlihat bagian akhir method, pembentukan `kotlin.Pair`, penutupan trace, dan penyelesaian exception.
