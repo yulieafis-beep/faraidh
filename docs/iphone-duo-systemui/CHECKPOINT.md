@@ -447,3 +447,47 @@ Belum ada perubahan SystemUI.
 ### 11.5 Langkah berikutnya
 
 Audit sisa method BatteryBarController, BatteryBar, serta Runnable BatteryBarController$2.smali untuk melengkapi pemahaman lifecycle dan pembaruan konfigurasi.
+
+## Audit lanjutan — BatteryBar Infinity X
+
+### BatteryBarController.onTuningChanged()
+Tiga tuning key terverifikasi:
+- system:statusbar_battery_bar
+  - Mengubah mLocation dan memanggil addBars().
+- system:statusbar_battery_bar_style
+  - Mengubah mStyle dan memanggil addBars().
+- system:statusbar_battery_bar_thickness
+  - Mengubah mThickness dan memanggil configThickness().
+
+Saat onDetachedFromWindow(), controller menghapus tunable dan unregister receiver.
+
+### BatteryBar.onTuningChanged()
+Pengaturan yang teridentifikasi:
+- Animasi pengisian daya.
+- Arah perpaduan warna.
+- Warna pengisian daya.
+- Mode perpaduan warna.
+- Warna baterai lemah.
+- Lokasi BatteryBar.
+- Warna utama BatteryBar.
+- Penggunaan warna khusus saat mengisi daya.
+
+Setelah tuning berubah, komponen mengevaluasi kondisi animasi dan memperbarui progress baterai.
+
+### BatteryBar.setProgress$1(I)
+Bagian yang terlihat menunjukkan:
+- Progress vertikal dihitung berdasarkan tinggi tampilan.
+- Progress horizontal dihitung berdasarkan lebar tampilan.
+- Warna dapat berubah berdasarkan status charging.
+- Mode blend menghitung transisi warna berdasarkan persentase baterai.
+
+Catatan: output audit berhenti di tengah metode setProgress$1(I), sehingga bagian selanjutnya belum diverifikasi.
+
+### BatteryBarController$2
+Runnable hanya memanggil BatteryBarController.addBars().
+
+### Keputusan integrasi
+Pertahankan BatteryBar bawaan Infinity X. Jangan menghapus controller, mengganti keseluruhan status_bar.xml, atau menimpa sistem BatteryBar sebelum integrasi iPhone Duo dipetakan secara lengkap.
+
+### Status
+Audit lanjutan BatteryBar selesai untuk bagian yang terlihat. Belum ada perubahan pada SystemUI asli maupun hasil decompile.
