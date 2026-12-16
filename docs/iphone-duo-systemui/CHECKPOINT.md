@@ -1443,3 +1443,36 @@ Belum ada perubahan Smali/XML, hook, maupun pengujian runtime.
 ### Target audit berikutnya
 Periksa method `loadImageSync()` pada:
 `smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
+
+---
+
+## Audit Parsial loadImageSync() — 17 Desember 2026
+
+### File dan lokasi
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
+
+Method dimulai pada baris 397:
+`loadImageSync(Landroid/graphics/drawable/Icon;)Lkotlin/Pair;`
+
+### Temuan terverifikasi dari bagian yang terbaca
+1. Mengambil field `imageLoader`, `context`, `maxWidth`, dan `maxHeight`.
+2. `imageLoader` di-cast ke `ImageLoaderImpl`.
+3. Menggunakan trace section `ImageLoader#loadDrawable` dengan trace tag `0x1000`.
+4. Memeriksa tipe icon melalui `Icon.getType()` dan melakukan pemrosesan berdasarkan tipe.
+5. Jalur default memanggil `Icon.loadDrawable(context)`.
+6. Jalur adaptive bitmap membuat `AdaptiveIconDrawable` dengan `BitmapDrawable` dari bitmap icon.
+7. Jalur URI membuat `ImageDecoder.Source` melalui `ContentResolver` dan `Icon.getUri()`, lalu memanggil `ImageLoaderImpl.loadDrawableSync(source, maxWidth, maxHeight)`.
+8. Jalur data bytes menggunakan `getDataBytes()`, `getDataOffset()`, dan `getDataLength()` untuk membuat `ImageDecoder.Source`, lalu memanggil `loadDrawableSync()`.
+9. Jalur resource menggunakan `ImageLoaderImpl$Companion.access$resolveResourcesForIcon(context, icon)`, kemudian membuat source dari resource ID dan memanggil `loadDrawableSync()`.
+10. Pada jalur default, jika `loadDrawable()` menghasilkan null, dibuat pesan peringatan `Failed to load drawable for ...` dan dicatat melalui `Log.w("ImageLoader", ...)`.
+11. Method memiliki blok penanganan exception `catchall`.
+
+### Batas audit
+Output yang diterima berhenti pada label `:cond_5`, masih di tengah method. Bagian akhir method belum terbaca.
+Belum diketahui bagaimana drawable dan state dibentuk menjadi `kotlin.Pair`, serta bagaimana exception dan trace ditutup.
+
+### Status
+Audit `loadImageSync()` masih parsial. Belum ada perubahan Smali/XML atau pengujian runtime.
+
+### Target berikutnya
+Baca kelanjutan method `loadImageSync()` mulai sekitar baris 520 sampai `.end method`.
