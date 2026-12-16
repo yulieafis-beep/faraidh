@@ -931,3 +931,30 @@ Tidak ada perubahan XML atau Smali SystemUI.
 
 ### Langkah berikutnya
 Audit ExternalSyntheticLambda0 milik StatusBarIconControllerImpl untuk memastikan method IconManager yang dipanggil ketika handleSet menerima perubahan holder.
+
+## Audit StatusBarIconControllerImpl Lambda0
+
+File:
+smali_classes2/com/android/systemui/statusbar/phone/ui/StatusBarIconControllerImpl$$ExternalSyntheticLambda0.smali
+
+Method:
+accept(Ljava/lang/Object;)V
+
+### Hasil terverifikasi
+- Mengambil indeks view dari field f$0.
+- Mengambil StatusBarIconHolder dari field f$1.
+- Memeriksa holder melalui getType().
+- Jika type bukan 0, callback langsung return.
+- Jika type 0, mengambil holder.icon.
+- Memanggil IconManager.onSetIcon(index, icon).
+
+### Kesimpulan
+Callback handleSet() hanya meneruskan pembaruan ikon bertipe 0 ke onSetIcon().
+Holder bertipe modern seperti mobile type 3 dan Wi-Fi type 4 tidak diperbarui melalui callback ini.
+Jalur pembaruan modern perlu diaudit terpisah; belum boleh menyimpulkan seluruh mekanisme pembaruannya.
+
+### Status perubahan
+Tidak ada perubahan XML atau Smali SystemUI.
+
+### Langkah berikutnya
+Audit IconManager.onIconAdded() untuk memetakan proses pembuatan view berdasarkan tipe holder dan menemukan jalur lifecycle ikon modern.
