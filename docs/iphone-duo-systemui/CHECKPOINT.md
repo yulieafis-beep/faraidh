@@ -1072,3 +1072,86 @@ Belum ada perubahan XML maupun Smali SystemUI.
 Lanjutkan audit pemanggil dan pemilihan DarkIconManager serta
 TintedIconManager untuk mengetahui manager yang digunakan oleh
 status bar utama dan lokasi lainnya.
+
+---
+
+## Audit Referensi DarkIconManager dan TintedIconManager
+
+Tanggal: 16 Desember 2026
+
+### Hasil pencarian constructor
+
+Pencarian literal:
+- DarkIconManager;-><init>
+- TintedIconManager;-><init>
+
+Tidak menghasilkan kecocokan pada smali, smali_classes2, dan smali_classes3.
+
+Catatan: hasil kosong ini belum membuktikan bahwa instance tidak dibuat.
+Pola instansiasi atau factory perlu ditelusuri lebih lanjut.
+
+### Referensi DarkIconManager
+
+File yang ditemukan:
+- smali/com/android/systemui/dagger/DaggerReferenceGlobalRootComponent$ReferenceSysUIDisplaySubcomponentImpl$SwitchingProvider$41.smali
+- smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarIconBlockListBinder$bind$1$1$1.smali
+- smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarIconBlockListBinder$bind$1$1.smali
+- smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarIconBlockListBinder.smali
+- smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarIconBlockListBinder$bind$1.smali
+- smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootKt$$ExternalSyntheticLambda3.smali
+- smali_classes2/com/android/systemui/statusbar/phone/ui/DarkIconManager.smali
+
+### Referensi TintedIconManager
+
+File yang ditemukan:
+- smali/com/android/systemui/dagger/DaggerReferenceGlobalRootComponent$KeyguardStatusBarViewComponentImpl.smali
+- smali/com/android/systemui/dagger/DaggerReferenceGlobalRootComponent$ReferenceSysUIComponentImpl$SwitchingProvider.smali
+- smali/com/android/systemui/dagger/DaggerReferenceGlobalRootComponent$ReferenceSysUIDisplaySubcomponentImpl$SwitchingProvider.smali
+- smali_classes2/com/android/systemui/shade/ShadeHeaderController.smali
+- smali_classes2/com/android/systemui/shade/ShadeHeaderController$configurationControllerListener$1.smali
+- smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootFactory$$ExternalSyntheticLambda0.smali
+- smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootFactory.smali
+- smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootKt$$ExternalSyntheticLambda5.smali
+- smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootKt.smali
+- smali_classes2/com/android/systemui/statusbar/phone/KeyguardStatusBarViewController$$ExternalSyntheticLambda4.smali
+- smali_classes2/com/android/systemui/statusbar/phone/KeyguardStatusBarViewController$1.smali
+- smali_classes2/com/android/systemui/statusbar/phone/KeyguardStatusBarView.smali
+- smali_classes2/com/android/systemui/statusbar/phone/KeyguardStatusBarViewController.smali
+- smali_classes2/com/android/systemui/statusbar/phone/ui/TintedIconManager$Factory.smali
+- smali_classes2/com/android/systemui/statusbar/phone/ui/TintedIconManager.smali
+
+### Kesimpulan sementara
+
+- DarkIconManager memiliki referensi dari jalur Dagger, HomeStatusBarIconBlockListBinder, dan StatusBarRoot.
+- TintedIconManager memiliki referensi dari Dagger, ShadeHeaderController, KeyguardStatusBarViewController, dan StatusBarRoot.
+- Referensi kelas belum otomatis membuktikan pembuatan instance atau pemakaian pada status bar utama.
+- Belum ditentukan manager mana yang menjadi jalur utama status bar.
+
+### Pemeriksaan GitHub Actions
+
+Job ID: 153438146582
+Workflow run ID: 49802530844
+
+Terverifikasi:
+- Set up job: success
+- Checkout repository: success
+- Set up JDK 17: success
+- Setup Gradle: success
+- Build Debug APK: success
+- Upload APK Artifact: success
+- BUILD SUCCESSFUL
+- Artifact faraidh-apk berhasil diunggah.
+
+Peringatan:
+- Penyimpanan Gradle cache gagal karena layanan GitHub sementara tidak tersedia.
+- Peringatan deprecation Node.js dan Gradle.
+Peringatan tersebut tidak menggagalkan build.
+
+Batasan:
+Build tersebut adalah aplikasi Faraidh, bukan build atau pengujian SystemUI.
+
+### Langkah berikutnya
+
+Audit pola instansiasi dan factory DarkIconManager serta TintedIconManager.
+Prioritaskan Dagger SwitchingProvider dan StatusBarRootFactory.
+Jangan mengubah XML atau Smali sebelum jalur pemakaian status bar utama terverifikasi.
