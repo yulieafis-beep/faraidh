@@ -639,3 +639,32 @@ Pemetaan awal selesai. Lokasi integrasi baterai status bar masih perlu ditemukan
 ### Status
 Audit awal lokasi baterai Compose selesai.
 Titik integrasi baterai status bar utama masih belum terverifikasi.
+
+## Audit lanjutan pemasangan baterai Compose
+
+### Temuan terverifikasi
+- KeyguardStatusBarViewController memiliki field mBatteryComposeView bertipe ComposeView.
+- Dalam onViewAttached():
+  1. Membuat objek ComposeView.
+  2. Memanggil UnifiedBatteryViewBinder.bind().
+  3. Menyimpan ComposeView ke mBatteryComposeView.
+  4. Menambahkan ComposeView ke mSystemIconsContainer menggunakan addView().
+- ShadeHeaderController juga memanggil BatteryWithPercent() melalui Compose.
+- ID battery_meter_composable_view dan battery_meter_view ditemukan pada ids.xml dan public.xml.
+- Pencarian belum menemukan pemanggil kedua ID tersebut.
+
+### Kesimpulan
+- Jalur pemasangan baterai Compose pada Keyguard telah teridentifikasi.
+- Pemanggilan BatteryWithPercent pada ShadeHeader merupakan jalur Compose lain.
+- Titik pemasangan baterai pada status bar utama belum terverifikasi.
+- Deklarasi ID saja belum membuktikan lokasi penggunaan.
+
+### Keputusan
+- Belum mengubah XML maupun Smali.
+- Tidak menganggap jalur Keyguard sebagai jalur status bar utama.
+- Audit selanjutnya mencari controller status bar utama dan mekanisme pemasangan baterainya.
+- Pertahankan fitur baterai bawaan Infinity X.
+
+### Status
+Audit pemasangan baterai Keyguard selesai.
+Audit baterai status bar utama masih berlangsung.
