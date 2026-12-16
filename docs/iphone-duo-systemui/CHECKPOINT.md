@@ -1968,3 +1968,41 @@ Belum ada perubahan Smali/XML, hook, build, atau runtime test.
 
 ### Langkah berikutnya
 Telusuri pemanggil `updateIcon()` untuk mengetahui siapa yang menerima dan menjalankan Runnable hasil metode tersebut.
+
+---
+
+## Audit 17 Desember 2026 — access$applyDrawableAndState()
+
+**File yang diperiksa:**
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
+
+**Metode:**
+`access$applyDrawableAndState(BigPictureIconManager, Pair)`
+
+### Temuan terverifikasi
+
+1. Metode memanggil `Assert.isMainThread()` sebelum memproses hasil.
+2. Mengambil `drawableConsumer` dari `BigPictureIconManager`.
+3. Jika consumer tersedia, mengambil `Pair.first` sebagai `Drawable` dan menerapkannya melalui `NotificationDrawableConsumer.setImageDrawable()`.
+4. Jika `Pair` null, consumer menerima drawable null.
+5. Mengambil `Pair.second` sebagai `BigPictureIconManager.DrawableState`.
+6. Jika Pair atau state-nya null, state diganti dengan `DrawableState.Empty.INSTANCE`.
+7. Menyimpan state akhir ke field `displayedState`.
+8. Pembaruan `displayedState` tetap dilakukan meskipun `drawableConsumer` null, karena penulisan field berada di luar blok pemeriksaan consumer.
+
+### Kesimpulan audit
+
+`access$applyDrawableAndState()` adalah titik penerapan hasil pemuatan gambar pada Main Thread. Metode ini menghubungkan hasil drawable dengan `NotificationDrawableConsumer` sekaligus menjaga state internal `BigPictureIconManager`.
+
+Temuan ini konsisten dengan alur sebelumnya:
+- Pemuatan gambar sinkron dilakukan melalui `loadImageSync()`.
+- Jalur coroutine menerapkan hasil melalui `loadImage$2`.
+- Jalur Runnable menerapkan hasil melalui `BigPictureIconManager$updateIcon$1.run()`.
+
+### Batas kesimpulan
+
+Audit ini belum menentukan seluruh pemanggil `updateIcon()` maupun bagaimana Runnable hasilnya dijalankan oleh pemanggil. Belum ada perubahan Smali, XML, atau resource.
+
+### Status
+
+Audit `access$applyDrawableAndState()` selesai. Tahap berikutnya adalah menelusuri pemanggil `updateIcon()` dan jalur eksekusi Runnable hasilnya.
