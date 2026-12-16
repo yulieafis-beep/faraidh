@@ -563,3 +563,49 @@ Nilai awal yang terverifikasi:
 Pemeriksaan metode BatteryBar dan BatteryBarController telah selesai berdasarkan hasil Smali yang diberikan.
 Keputusan: pertahankan implementasi BatteryBar Infinity X saat porting iPhone Duo.
 Tidak ada modifikasi SystemUI yang dilakukan selama audit.
+
+## Pemetaan awal komponen status bar Android 17
+
+### Baterai
+Ditemukan:
+- BatteryMeterViewController
+- BatteryViewModel
+- UnifiedBatteryViewBinder
+- UnifiedBatteryKt
+- BatteryGlyph dan turunannya
+- Battery pipeline repository dan interactor
+
+Pencarian layout belum menemukan lokasi langsung ikon baterai pada status bar.
+
+### Sinyal seluler
+Layout:
+- res/layout/status_bar_mobile_signal_group_new.xml
+- res/layout/status_bar_mobile_signal_group_inner.xml
+- res/layout/mobile_signal_group.xml
+
+Komponen modern:
+- ModernStatusBarMobileView
+- mobile_combo
+- mobile_signal
+- mobile_in
+- mobile_out
+
+### Wi-Fi
+Layout:
+- res/layout/new_status_bar_wifi_group.xml
+- res/layout/status_bar_wifi_group_inner.xml
+
+Komponen modern:
+- ModernStatusBarWifiView
+- wifi_combo
+- wifi_group
+- wifi_in
+- wifi_out
+
+### Keputusan
+Belum mengubah layout maupun Smali.
+Jangan mengganti system_icons.xml sebelum lokasi dan mekanisme pemasangan baterai modern diketahui.
+Pertahankan pipeline baterai, sinyal seluler, dan Wi-Fi bawaan Infinity X.
+
+### Status
+Pemetaan awal selesai. Lokasi integrasi baterai status bar masih perlu ditemukan.
