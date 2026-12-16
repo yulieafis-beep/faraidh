@@ -818,3 +818,36 @@ SystemUI masih belum dimodifikasi.
 
 ### Langkah berikutnya
 Audit detail method IconManager.addHolder(), khususnya percabangan pembuatan ModernStatusBarView dan StatusBarIconView. Telusuri juga onRemoveIcon() dan onSetIcon() untuk memahami lifecycle ikon.
+
+## Audit IconManager.addHolder()
+
+### Hasil terverifikasi
+File:
+smali_classes2/com/android/systemui/statusbar/phone/ui/IconManager.smali
+
+Method:
+addHolder(ILjava/lang/String;ZLcom/android/systemui/statusbar/phone/StatusBarIconHolder;)Lcom/android/systemui/statusbar/StatusIconDisplayable;
+
+Percabangan berdasarkan StatusBarIconHolder.getType():
+
+- Type 0: membuat StatusBarIconView untuk ikon standar.
+- Type 3: membuat ModernStatusBarMobileView menggunakan MobileIconsViewModel dan MobileContextProvider.
+- Type 4: membuat ModernStatusBarWifiView menggunakan LocationBasedWifiViewModel.
+- Type 5: membuat ModernStatusBarView melalui BindableIconHolder.initializer.createAndBind().
+- Type 6: membuat NetworkTraffic melalui NetworkTraffic.fromContext().
+- Tipe lain yang tidak ditangani mengembalikan null.
+
+### Mekanisme pemasangan
+- View dimasukkan ke mGroup menggunakan ViewGroup.addView().
+- Layout parameter dibuat melalui onCreateLayoutParams().
+- Ikon modern dan ikon standar memiliki jalur pembuatan berbeda.
+- mBlockList dapat memengaruhi status iconBlocked atau parameter blocked.
+- Mode demo memiliki jalur tambahan untuk ikon modern.
+
+### Kesimpulan
+Wi-Fi dan mobile signal merupakan view modern yang terhubung ke ViewModel. Integrasi iPhone Duo harus mempertahankan sumber data dan lifecycle view asli.
+Belum ada keputusan untuk mengganti IconManager atau membuat view pengganti.
+Belum ada XML atau Smali SystemUI yang diubah.
+
+### Langkah berikutnya
+Audit method IconManager.onRemoveIcon() dan onSetIcon() untuk mengetahui cara pembaruan dan penghapusan ikon setelah dibuat.
