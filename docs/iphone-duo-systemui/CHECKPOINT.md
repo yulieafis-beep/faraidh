@@ -851,3 +851,43 @@ Belum ada XML atau Smali SystemUI yang diubah.
 
 ### Langkah berikutnya
 Audit method IconManager.onRemoveIcon() dan onSetIcon() untuk mengetahui cara pembaruan dan penghapusan ikon setelah dibuat.
+
+## Audit IconManager.onRemoveIcon() dan onSetIcon()
+
+### Hasil terverifikasi
+
+onRemoveIcon(I):
+- Menghapus view dari mGroup menggunakan removeViewAt(index).
+- Dalam demo mode, menangani pelepasan ModernStatusBarWifiView.
+- Dalam demo mode, mencari ModernStatusBarMobileView berdasarkan subId, lalu menghapus view dan entry dari mModernMobileViews.
+
+onSetIcon(ILcom/android/internal/statusbar/StatusBarIcon;):
+- Mengambil child mGroup berdasarkan indeks.
+- Melakukan cast ke StatusBarIconView.
+- Menghitung ulang layout params berdasarkan StatusBarIcon.Shape.
+- Memperbarui layout params bila ukuran berubah.
+- Memperbarui ikon melalui StatusBarIconView.set().
+
+StatusBarIconControllerImpl:
+- File: smali_classes2/com/android/systemui/statusbar/phone/ui/StatusBarIconControllerImpl.smali
+- Method penting yang teridentifikasi:
+  addIconGroup()
+  handleSet()
+  refreshIconGroups()
+  removeAllIconsForSlot()
+  removeIconGroup()
+  setIcon()
+  setIconVisibility()
+  setNewMobileIconSubIds()
+  setResourceIconInternal()
+
+### Kesimpulan
+onSetIcon() menangani StatusBarIconView standar, bukan pembaruan langsung view Wi-Fi/mobile modern.
+StatusBarIconControllerImpl merupakan pengelola tingkat lebih tinggi yang meneruskan perubahan ikon ke IconManager.
+Alur lengkap pembaruan ikon belum selesai diaudit.
+
+### Status perubahan
+Tidak ada perubahan XML atau Smali SystemUI.
+
+### Langkah berikutnya
+Audit handleSet(), addIconGroup(), dan refreshIconGroups() pada StatusBarIconControllerImpl.
