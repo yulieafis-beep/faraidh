@@ -787,3 +787,34 @@ Belum ada perubahan XML atau Smali pada SystemUI.
 
 ### Langkah berikutnya
 Audit method dan field StatusIconContainer serta IconManager untuk mengetahui mekanisme pemasangan, pengurutan, dan pengelolaan ikon status bar.
+
+## Audit StatusIconContainer dan IconManager
+
+### Hasil terverifikasi
+
+StatusIconContainer:
+- File: smali_classes2/com/android/systemui/statusbar/phone/StatusIconContainer.smali
+- Mengatur tata letak ikon melalui onMeasure() dan onLayout().
+- Mengelola pemasangan view melalui onViewAdded().
+- Mengelola pelepasan view melalui onViewRemoved().
+- Memiliki pengaturan icon spacing, dot, underflow, ignored slots, dan pembatasan ikon.
+
+IconManager:
+- File: smali_classes2/com/android/systemui/statusbar/phone/ui/IconManager.smali
+- Memiliki method addHolder(), onRemoveIcon(), onSetIcon(), dan setBlockList().
+- addHolder() membuat view dan memasukkannya ke mGroup.
+- Mendukung ModernStatusBarView melalui ModernStatusBarViewCreator.createAndBind().
+- Mendukung ikon lama melalui StatusBarIconView.
+- Menyimpan mBindableIcons, mWifiViewModel, dan mMobileIconsViewModel.
+- Mengelola demo icons dan block list.
+
+### Kesimpulan
+StatusIconContainer merupakan pengatur tata letak dan lifecycle view ikon.
+IconManager merupakan kandidat jalur integrasi ikon karena menangani pembuatan, pemasangan, pembaruan, dan penghapusan ikon.
+Belum ditetapkan perubahan Smali atau XML apa pun.
+
+### Status perubahan
+SystemUI masih belum dimodifikasi.
+
+### Langkah berikutnya
+Audit detail method IconManager.addHolder(), khususnya percabangan pembuatan ModernStatusBarView dan StatusBarIconView. Telusuri juga onRemoveIcon() dan onSetIcon() untuk memahami lifecycle ikon.
