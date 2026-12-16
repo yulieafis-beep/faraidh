@@ -1846,3 +1846,47 @@ Belum dilakukan build atau pengujian runtime.
 ### Target audit berikutnya
 Telusuri method pada `BigPictureIconManager.smali` yang membuat dan mengelola coroutine `startLoadingJob$1`, termasuk pemanggilnya, kondisi pemicu, dan mekanisme pembatalan job.
 
+
+---
+
+## Audit pemanggil startLoadingJob dan pengelolaan lastLoadingJob — 17 Desember 2026
+
+### File yang diperiksa
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
+
+### Temuan terverifikasi
+
+1. Terdapat field:
+   `lastLoadingJob:Lkotlinx/coroutines/StandaloneCoroutine;`
+   yang menyimpan coroutine terakhir.
+
+2. Metode `onViewShown(Z)`:
+   - Memeriksa perubahan nilai `viewShown`.
+   - Membatalkan `lastLoadingJob` sebelumnya jika tersedia.
+   - Mengambil icon dari `displayedState`.
+   - Memeriksa `skipLazyLoading(icon)`.
+   - Jika state adalah `DrawableState$PlaceHolder` dan tampilan menjadi terlihat, membuat `BigPictureIconManager$startLoadingJob$1`.
+   - Menjalankan coroutine melalui `CoroutineTracingKt.launchTraced$default`.
+   - Jika state adalah `DrawableState$FullImage` dan tampilan menjadi tidak terlihat, membuat `BigPictureIconManager$startFreeImageJob$1`.
+   - Menyimpan hasil coroutine ke `lastLoadingJob`.
+
+3. Metode `updateIcon(NotificationDrawableConsumer, Icon)`:
+   - Memperbarui field `drawableConsumer`.
+   - Membatalkan `lastLoadingJob` sebelumnya jika tersedia.
+   - Memiliki jalur khusus ketika icon bernilai null.
+   - Ketika tampilan tidak terlihat, memeriksa `skipLazyLoading(icon)`.
+   - Untuk jenis icon tertentu (type 4 dan 6), menggunakan `ImageDecoder.createSource()` dan `decodeHeader()` untuk membaca ukuran gambar.
+   - Output audit yang diterima terpotong pada bagian tengah metode. Alur sisanya belum disimpulkan.
+
+### Kesimpulan
+- `startLoadingJob$1` terbukti diluncurkan dari `onViewShown(true)` ketika `displayedState` berupa `PlaceHolder`.
+- Pengelolaan job berada pada `lastLoadingJob`.
+- `onViewShown()` dan `updateIcon()` sama-sama memiliki mekanisme pembatalan job sebelumnya.
+- Ada jalur terpisah `startFreeImageJob$1` ketika tampilan menjadi tidak terlihat dan state berupa `FullImage`.
+- `updateIcon()` masih perlu diaudit sampai akhir untuk mengetahui seluruh alur pembentukan placeholder dan pemuatan gambar.
+
+### Batas audit
+Belum ada perubahan Smali/XML, hook, build, atau pengujian runtime.
+
+### Langkah berikutnya
+Lanjutkan audit `updateIcon()` dari bagian setelah output terakhir, termasuk seluruh cabang dan target label sampai `.end method`. Jangan melakukan modifikasi sebelum audit selesai.
