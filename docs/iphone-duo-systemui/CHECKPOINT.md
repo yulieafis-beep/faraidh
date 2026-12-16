@@ -1318,3 +1318,49 @@ HomeStatusBarIconBlockListBinder menghubungkan perubahan daftar ikon yang diblok
 Audit implementasi IconManager.setBlockList() untuk memahami dampaknya terhadap ikon yang ditampilkan dan diblokir.
 
 Belum ada perubahan XML atau Smali.
+
+## Audit BigPictureIconManager — 16 Desember 2026
+
+### Konteks pemeriksaan
+Audit dilanjutkan pada hasil decompile SystemUI:
+`~/yuli-bar/SystemUI_decompiled`
+
+File coroutine:
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$loadImage$1.smali`
+
+Class induk:
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
+
+### Temuan terverifikasi dari output Termux
+1. File coroutine memiliki constructor `<init>(BigPictureIconManager, ContinuationImpl)` pada baris 19–27.
+2. Method `invokeSuspend(Object)` berada pada baris 31–53.
+3. Isi `invokeSuspend()`:
+   - Menyimpan parameter ke field `result`.
+   - Mengambil field `label`, memasang bit `0x80000000`, lalu menyimpannya kembali.
+   - Mengambil instance `this$0` sebagai `BigPictureIconManager`.
+   - Mengatur argumen `Icon` menjadi `null`.
+   - Memanggil `BigPictureIconManager.access$loadImage(BigPictureIconManager, Icon, ContinuationImpl)`.
+   - Mengembalikan hasil pemanggilan.
+4. `invokeSuspend()` merupakan bridge/resume coroutine, bukan implementasi utama pemuatan gambar.
+5. Pada class induk, method `access$loadImage()` ditemukan mulai baris 82 dengan signature:
+   `access$loadImage(BigPictureIconManager, Icon, ContinuationImpl): Object`.
+6. Output awal menunjukkan `.locals 6` dan pemeriksaan `instance-of` terhadap `BigPictureIconManager$loadImage$1`.
+
+### Kesimpulan sementara
+Implementasi utama yang harus diperiksa selanjutnya adalah body lengkap `access$loadImage()` pada class induk. Bukti yang tersedia belum cukup untuk menyimpulkan perilaku pemuatan gambar, ketergantungan, dampak terhadap notifikasi, atau relevansinya terhadap fitur iPhone Duo.
+
+### Status audit
+- [x] Indeks method pada class coroutine diperiksa.
+- [x] Body `invokeSuspend()` diperiksa.
+- [x] Signature dan awal body `access$loadImage()` ditemukan.
+- [ ] Body lengkap `access$loadImage()` diperiksa.
+- [ ] Pemanggilan method dan field di dalamnya ditelusuri.
+- [ ] Relevansi terhadap target porting ditentukan berdasarkan bukti.
+
+Tidak ada Smali atau XML yang diubah. Belum ada hook yang ditulis atau diuji. Tidak ada klaim perubahan visual atau runtime.
+
+### Langkah berikutnya
+Baca body method `access$loadImage()` mulai baris 82 sampai `.end method` pada file:
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
+
+Tetap satu perintah Termux per giliran. Analisis output sebelum menentukan langkah berikutnya.
