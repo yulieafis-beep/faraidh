@@ -763,3 +763,27 @@ Tanggal: 2026-12-16
 Audit StatusBarIconController dan jalur StatusIconContainer untuk
 menemukan pengelola ikon status bar utama. Pertahankan komponen
 Infinity X yang sudah ada.
+
+## Audit berikutnya — StatusBarIconController dan StatusIconContainer
+
+### Hasil terverifikasi
+- `StatusBarIconController.smali` berada di `smali_classes2/com/android/systemui/statusbar/phone/ui/`.
+- Kelas tersebut hanya memiliki method `getIconHideList(Context, String)`; tidak ditemukan pengelolaan langsung StatusIconContainer, baterai, Wi-Fi, atau sinyal.
+- Kelas utama StatusIconContainer:
+  `smali_classes2/com/android/systemui/statusbar/phone/StatusIconContainer.smali`
+- Kelas pendamping:
+  `smali_classes2/com/android/systemui/statusbar/phone/StatusIconContainer$StatusIconState.smali`
+- `IconManager.smali` ditemukan di:
+  `smali_classes2/com/android/systemui/statusbar/phone/ui/IconManager.smali`
+- `res/layout/system_icons.xml` memasang StatusIconContainer dengan ID `statusIcons`.
+- Layout `system_icons.xml` digunakan oleh `status_bar.xml` dan `keyguard_status_bar.xml`.
+- `combined_qs_header.xml` juga memiliki StatusIconContainer dengan ID `statusIcons`.
+
+### Kesimpulan
+StatusBarIconController bukan titik integrasi utama ikon. StatusIconContainer dan IconManager menjadi kandidat audit berikutnya. Titik integrasi ikon iPhone Duo belum dipastikan.
+
+### Status perubahan
+Belum ada perubahan XML atau Smali pada SystemUI.
+
+### Langkah berikutnya
+Audit method dan field StatusIconContainer serta IconManager untuk mengetahui mekanisme pemasangan, pengurutan, dan pengelolaan ikon status bar.
