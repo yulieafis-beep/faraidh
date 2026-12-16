@@ -1367,3 +1367,43 @@ Baca body method `access$loadImage()` mulai baris 82 sampai `.end method` pada f
 `smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
 
 Tetap satu perintah Termux per giliran. Analisis output sebelum menentukan langkah berikutnya.
+
+---
+
+## Audit Lengkap access$loadImage() — 17 Desember 2026
+
+### File yang diperiksa
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
+
+### Method
+`access$loadImage(Lcom/android/systemui/statusbar/notification/row/BigPictureIconManager;Landroid/graphics/drawable/Icon;Lkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/lang/Object;`
+
+### Temuan terverifikasi
+1. Method menggunakan continuation `BigPictureIconManager$loadImage$1` untuk mengelola status coroutine.
+2. Method memeriksa dan memulihkan label continuation, serta menangani pemanggilan resume yang tidak valid.
+3. Tahap background:
+   - Mengambil field `bgDispatcher`.
+   - Membuat `BigPictureIconManager$loadImage$drawableAndState$1`.
+   - Memanggil `BuildersKt.withContext()` menggunakan background dispatcher.
+   - Hasil tahap ini di-cast menjadi `kotlin.Pair`.
+4. Tahap main:
+   - Mengambil field `mainDispatcher`.
+   - Membuat `BigPictureIconManager$loadImage$2`.
+   - Memanggil `BuildersKt.withContext()` menggunakan main dispatcher.
+5. Jika coroutine mengalami suspension, method mengembalikan `COROUTINE_SUSPENDED`.
+6. Jika selesai, method mengembalikan `kotlin.Unit`.
+
+### Kesimpulan
+`access$loadImage()` mengatur perpindahan proses dari background dispatcher ke main dispatcher. Pekerjaan sebenarnya belum diketahui karena isi kedua kelas lambda belum diaudit.
+
+### Batas temuan
+- Belum diketahui detail implementasi `loadImage$drawableAndState$1`.
+- Belum diketahui detail implementasi `loadImage$2`.
+- Belum ada perubahan Smali atau XML.
+- Belum ada hook atau modifikasi runtime.
+- Belum ada klaim hasil visual maupun pengujian perangkat.
+
+### Target audit berikutnya
+Periksa isi lengkap kelas:
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$loadImage$drawableAndState$1.smali`
+
