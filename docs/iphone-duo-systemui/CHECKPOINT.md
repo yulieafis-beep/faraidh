@@ -697,3 +697,29 @@ Tanggal: 2026-12-16
 
 ### Langkah berikutnya
 Audit PhoneStatusBarViewController untuk mencari pemasangan view, pengelolaan icon container, dan hubungan dengan status bar icon pipeline. Jangan mengubah file SystemUI sebelum jalur komponen terbukti.
+
+## Audit: PhoneStatusBarViewController (temuan awal)
+
+Tanggal: 2026-12-16
+
+### Hasil terverifikasi
+- Class utama:
+  smali_classes2/com/android/systemui/statusbar/phone/PhoneStatusBarViewController.smali
+- Metode yang teridentifikasi:
+  createClickListener(), onInit(), onTuningChanged(),
+  onViewAttached(), onViewDetached(), updateStartSideContainerHoverListener().
+- onViewAttached() menggunakan requireViewById() untuk mengambil beberapa view Clock.
+- Controller menyimpan referensi clock, clockCenter, dan clockRight.
+- PhoneStatusBarView memiliki field terkait cutout, padding status bar,
+  rotasi, touch handler, dan command queue.
+- Belum ada bukti pemasangan baterai utama atau system_icons langsung
+  dari potongan hasil audit ini.
+
+### Kesimpulan sementara
+- onViewAttached() merupakan titik penting untuk ditelusuri lebih lanjut.
+- Belum boleh menetapkan titik integrasi iPhone Duo.
+- Tidak ada perubahan pada XML atau Smali SystemUI.
+
+### Langkah berikutnya
+Baca isi lengkap onViewAttached() dan onViewDetached() untuk
+mengidentifikasi semua view yang diikat, container, dan listener.
