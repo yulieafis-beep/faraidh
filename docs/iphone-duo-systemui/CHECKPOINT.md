@@ -1581,3 +1581,69 @@ Hasil Pair kemudian diteruskan oleh `access$loadImage()` ke tahap main dispatche
 ### Target audit berikutnya
 Periksa:
 `smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$loadImage$2.smali`
+
+---
+
+## Audit BigPictureIconManager$loadImage$2 — 17 Desember 2026
+
+### File
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$loadImage$2.smali`
+
+### Struktur class
+- Extends `kotlin.coroutines.jvm.internal.SuspendLambda`.
+- Implements `kotlin.jvm.functions.Function2`.
+- Memiliki field:
+  - `$drawableAndState`: `kotlin.Pair`
+  - `this$0`: `BigPictureIconManager`
+  - `label`: status coroutine.
+
+### Temuan method
+
+#### 1. Constructor
+Menyimpan instance `BigPictureIconManager` dan Pair hasil pemuatan gambar ke field lambda. Constructor meneruskan nilai arity `2` ke `SuspendLambda`.
+
+#### 2. create()
+Membuat instance lambda baru dengan membawa kembali `this$0` dan `$drawableAndState`, serta continuation baru.
+
+#### 3. invoke()
+- Melakukan cast parameter pertama menjadi `CoroutineScope`.
+- Melakukan cast parameter kedua menjadi `Continuation`.
+- Memanggil `create()`.
+- Menjalankan `invokeSuspend()` dengan `Unit.INSTANCE`.
+
+#### 4. invokeSuspend()
+- Mengambil status coroutine.
+- Jika label `0`, menjalankan `ResultKt.throwOnFailure()`.
+- Mengambil `this$0` dan `$drawableAndState`.
+- Memanggil:
+  `BigPictureIconManager.access$applyDrawableAndState(BigPictureIconManager, Pair)`
+- Mengembalikan `Unit.INSTANCE`.
+- Jika label bukan `0`, melempar pesan kesalahan coroutine melalui helper `Buffer$$ExternalSyntheticBUOutline0.m$1`.
+
+### Kesimpulan audit
+Lambda ini merupakan tahap main dispatcher yang meneruskan hasil `Pair<Drawable, DrawableState.FullImage>` dari proses background kepada method `access$applyDrawableAndState()`.
+
+### Rantai pemanggilan terverifikasi
+`access$loadImage()`
+-> `withContext(bgDispatcher)`
+-> `loadImage$drawableAndState$1`
+-> `loadImageSync()`
+-> menghasilkan Pair
+-> `withContext(mainDispatcher)`
+-> `BigPictureIconManager$loadImage$2`
+-> `access$applyDrawableAndState()`
+
+Isi implementasi `access$applyDrawableAndState()` belum diaudit.
+
+### Status
+- Audit `loadImageSync()` selesai.
+- Audit lambda background selesai.
+- Audit lambda main dispatcher selesai.
+- Belum ada perubahan Smali/XML.
+- Belum ada hook, build, atau pengujian runtime.
+
+### Target audit berikutnya
+Periksa implementasi:
+`access$applyDrawableAndState(BigPictureIconManager, Pair)`
+pada:
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
