@@ -1015,3 +1015,60 @@ KETENTUAN PENTING:
 - Jangan membuat file checkpoint terpisah untuk setiap audit.
 - Jangan mengklaim checkpoint berhasil disimpan atau di-push sebelum ada konfirmasi.
 - Pertahankan aturan ini ketika melanjutkan proyek di percakapan baru.
+
+---
+
+## Audit IconManager — Implementasi onIconAdded()
+
+Tanggal: 16 Desember 2026
+
+### Temuan terverifikasi
+
+Ditemukan dua implementasi konkret dari method abstract
+IconManager.onIconAdded():
+
+1. DarkIconManager
+   File:
+   smali_classes2/com/android/systemui/statusbar/phone/ui/DarkIconManager.smali
+
+   Urutan:
+   - Memanggil IconManager.addHolder().
+   - Menerima hasil StatusIconDisplayable.
+   - Mendaftarkan hasil ke DarkIconDispatcher.addDarkReceiver().
+
+   Fungsi: memastikan ikon yang baru ditambahkan terdaftar sebagai
+   penerima pengaturan dark/light tint SystemUI.
+
+2. TintedIconManager
+   File:
+   smali_classes2/com/android/systemui/statusbar/phone/ui/TintedIconManager.smali
+
+   Urutan:
+   - Memanggil IconManager.addHolder().
+   - Menerima hasil StatusIconDisplayable.
+   - Memanggil setStaticDrawableColor().
+   - Memanggil setDecorColor().
+
+   Fungsi: menerapkan warna drawable statis dan warna dekorasi
+   pada ikon yang baru ditambahkan.
+
+### Kesimpulan audit
+
+- Kedua manager menggunakan IconManager.addHolder() sebagai jalur
+  pembuatan dan pemasukan ikon.
+- DarkIconManager menambahkan registrasi DarkIconDispatcher.
+- TintedIconManager menerapkan warna statis dan warna dekorasi.
+- Mekanisme ini harus dipertahankan saat menentukan integrasi
+  iPhone Duo agar dark mode dan tint bawaan Infinity X tidak rusak.
+
+### Batasan temuan
+
+Audit ini belum membuktikan bahwa DarkIconManager atau
+TintedIconManager merupakan satu-satunya titik integrasi yang tepat.
+Belum ada perubahan XML maupun Smali SystemUI.
+
+### Langkah berikutnya
+
+Lanjutkan audit pemanggil dan pemilihan DarkIconManager serta
+TintedIconManager untuk mengetahui manager yang digunakan oleh
+status bar utama dan lokasi lainnya.
