@@ -271,3 +271,109 @@ Periksa implementasi:
 Tujuan:
 Memahami lifecycle, fungsi, dan ketergantungan Battery Bar bawaan sebelum menentukan strategi integrasi iPhone Duo.
 
+
+## 10. Audit Smali BatteryBarController dan BatteryBar
+
+Tanggal: 16 Desember 2026
+
+### 10.1 BatteryBarController.smali
+
+Class:
+com.android.systemui.infinity.batterybar.BatteryBarController
+
+- Extends android.widget.LinearLayout.
+- Implements TunerService.Tunable.
+- Menyimpan status attached, battery level, charging, orientation, location, style, dan thickness.
+- Memiliki receiver BatteryBarController$1.
+- Method addBars() menghapus view sebelumnya dan membuat BatteryBar sesuai konfigurasi.
+- mLocation = 0 menyebabkan tidak ada bar yang ditambahkan.
+- mStyle = 0 membuat satu BatteryBar.
+- mStyle = 1 membuat dua BatteryBar.
+- mStyle = 2 membuat satu BatteryBar yang dirotasi 180 derajat.
+- configThickness() mengatur dimensi berdasarkan density dan ketebalan.
+
+### 10.2 BatteryBar.smali
+
+Class:
+com.android.systemui.infinity.batterybar.BatteryBar
+
+- Extends android.widget.RelativeLayout.
+- Implements android.graphics.drawable.Animatable.
+- Implements TunerService.Tunable.
+- Memiliki view untuk battery bar dan charger.
+- Membuat komponen tampilan secara dinamis di onAttachedToWindow().
+- Mendaftarkan receiver untuk:
+  - android.intent.action.BATTERY_CHANGED
+  - android.intent.action.SCREEN_OFF
+  - android.intent.action.SCREEN_ON
+- Terlihat menggunakan TunerServiceImpl.
+
+### 10.3 Kesimpulan sementara
+
+BatteryBar Infinity X merupakan komponen mandiri yang memiliki pengaturan, receiver, dan tampilan dinamis.
+
+Keputusan sementara:
+- Jangan menghapus BatteryBarController.
+- Jangan mengganti BatteryBar bawaan tanpa bukti kebutuhan teknis.
+- Pertahankan fitur Infinity X selama integrasi iPhone Duo.
+- Pemeriksaan belum lengkap karena output kedua file terpotong pada batas perintah sed.
+
+Belum ada perubahan pada file SystemUI.
+
+### 10.4 Langkah berikutnya
+
+Periksa sisa implementasi BatteryBarController.smali, BatteryBar.smali, serta receiver internalnya untuk mengetahui lifecycle, konfigurasi TunerService, dan pembaruan tampilan baterai.
+
+
+## 10. Audit Smali BatteryBarController dan BatteryBar
+
+Tanggal: 16 Desember 2026
+
+### 10.1 BatteryBarController.smali
+
+Class:
+com.android.systemui.infinity.batterybar.BatteryBarController
+
+- Extends android.widget.LinearLayout.
+- Implements TunerService.Tunable.
+- Menyimpan status attached, battery level, charging, orientation, location, style, dan thickness.
+- Memiliki receiver BatteryBarController$1.
+- Method addBars() menghapus view sebelumnya dan membuat BatteryBar sesuai konfigurasi.
+- mLocation = 0 menyebabkan tidak ada bar yang ditambahkan.
+- mStyle = 0 membuat satu BatteryBar.
+- mStyle = 1 membuat dua BatteryBar.
+- mStyle = 2 membuat satu BatteryBar yang dirotasi 180 derajat.
+- configThickness() mengatur dimensi berdasarkan density dan ketebalan.
+
+### 10.2 BatteryBar.smali
+
+Class:
+com.android.systemui.infinity.batterybar.BatteryBar
+
+- Extends android.widget.RelativeLayout.
+- Implements android.graphics.drawable.Animatable.
+- Implements TunerService.Tunable.
+- Memiliki view untuk battery bar dan charger.
+- Membuat komponen tampilan secara dinamis di onAttachedToWindow().
+- Mendaftarkan receiver untuk:
+  - android.intent.action.BATTERY_CHANGED
+  - android.intent.action.SCREEN_OFF
+  - android.intent.action.SCREEN_ON
+- Terlihat menggunakan TunerServiceImpl.
+
+### 10.3 Kesimpulan sementara
+
+BatteryBar Infinity X merupakan komponen mandiri yang memiliki pengaturan, receiver, dan tampilan dinamis.
+
+Keputusan sementara:
+- Jangan menghapus BatteryBarController.
+- Jangan mengganti BatteryBar bawaan tanpa bukti kebutuhan teknis.
+- Pertahankan fitur Infinity X selama integrasi iPhone Duo.
+- Pemeriksaan belum lengkap karena output kedua file terpotong pada batas perintah sed.
+
+Belum ada perubahan pada file SystemUI.
+
+### 10.4 Langkah berikutnya
+
+Periksa sisa implementasi BatteryBarController.smali, BatteryBar.smali, serta receiver internalnya untuk mengetahui lifecycle, konfigurasi TunerService, dan pembaruan tampilan baterai.
+
