@@ -1938,3 +1938,33 @@ Perilaku eksekusi Runnable `BigPictureIconManager$updateIcon$1` belum diperiksa.
 
 ### Langkah berikutnya
 Audit `BigPictureIconManager$updateIcon$1.smali` untuk memastikan bagaimana Pair drawable/state diterapkan ketika Runnable dijalankan.
+
+---
+
+## Audit BigPictureIconManager$updateIcon$1 Runnable — 17 Desember 2026
+
+### File
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$updateIcon$1.smali`
+
+### Temuan terverifikasi
+
+1. Class mengimplementasikan `java.lang.Runnable`.
+2. Memiliki field:
+   - `$drawableAndState`: menyimpan Pair hasil `updateIcon()`.
+   - `this$0`: menyimpan instance BigPictureIconManager.
+3. Hanya memiliki satu metode, `run()`.
+4. Metode `run()`:
+   - Mengambil instance manager.
+   - Mengambil Pair drawable/state.
+   - Memanggil `BigPictureIconManager.access$applyDrawableAndState(manager, pair)`.
+   - Mengembalikan void.
+5. Tidak terdapat proses decoding gambar, pembuatan placeholder, atau peluncuran coroutine dalam Runnable ini.
+
+### Kesimpulan
+Runnable ini merupakan penghubung untuk menerapkan hasil `updateIcon()` melalui `access$applyDrawableAndState()`. Penerapan drawable dan pembaruan displayedState dilakukan oleh metode target tersebut.
+
+### Batas audit
+Belum ada perubahan Smali/XML, hook, build, atau runtime test.
+
+### Langkah berikutnya
+Telusuri pemanggil `updateIcon()` untuk mengetahui siapa yang menerima dan menjalankan Runnable hasil metode tersebut.
