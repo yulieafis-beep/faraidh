@@ -1407,3 +1407,39 @@ Tetap satu perintah Termux per giliran. Analisis output sebelum menentukan langk
 Periksa isi lengkap kelas:
 `smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$loadImage$drawableAndState$1.smali`
 
+
+---
+
+## Audit Lambda Background drawableAndState$1 — 17 Desember 2026
+
+### File
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$loadImage$drawableAndState$1.smali`
+
+### Temuan terverifikasi
+1. Kelas merupakan `kotlin.coroutines.jvm.internal.SuspendLambda` dan mengimplementasikan `kotlin.jvm.functions.Function2`.
+2. Field:
+   - `$icon`: `android.graphics.drawable.Icon`
+   - `this$0`: `BigPictureIconManager`
+   - `label`: status coroutine.
+3. Constructor menyimpan instance manager dan icon.
+4. `create()` membuat instance lambda baru dengan referensi manager dan icon yang sama serta continuation baru.
+5. `invoke()` memanggil `create()`, kemudian menjalankan `invokeSuspend()`.
+6. `invokeSuspend()` memeriksa label coroutine.
+7. Pada label awal, `invokeSuspend()` memanggil:
+   `BigPictureIconManager.loadImageSync(Icon): kotlin.Pair`
+8. Hasil `loadImageSync()` langsung dikembalikan sebagai hasil lambda background.
+
+### Kesimpulan
+Tahap background dalam `access$loadImage()` menjalankan pemuatan gambar secara sinkron melalui `loadImageSync()`, lalu menghasilkan `kotlin.Pair` untuk diteruskan ke tahap main dispatcher.
+
+### Belum diketahui
+- Isi implementasi `loadImageSync()`.
+- Makna dan struktur dua nilai di dalam `kotlin.Pair`.
+- Implementasi lambda main dispatcher `BigPictureIconManager$loadImage$2`.
+
+### Status modifikasi
+Belum ada perubahan Smali/XML, hook, maupun pengujian runtime.
+
+### Target audit berikutnya
+Periksa method `loadImageSync()` pada:
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
