@@ -1647,3 +1647,66 @@ Periksa implementasi:
 `access$applyDrawableAndState(BigPictureIconManager, Pair)`
 pada:
 `smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
+
+---
+
+## Audit access$applyDrawableAndState() — 17 Desember 2026
+
+### File
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
+
+### Method
+`access$applyDrawableAndState(BigPictureIconManager, Pair): void`
+
+### Temuan terverifikasi
+
+#### 1. Validasi main thread
+- Method memanggil `Assert.isMainThread()` pada awal eksekusi.
+- Penerapan drawable dan pembaruan state dilakukan pada main thread.
+
+#### 2. Penerapan drawable ke consumer
+- Mengambil field `drawableConsumer`.
+- Jika consumer tidak null:
+  - Jika Pair tidak null, mengambil elemen pertama Pair.
+  - Melakukan cast menjadi `Drawable`.
+  - Memanggil `NotificationDrawableConsumer.setImageDrawable(Drawable)`.
+- Jika Pair null, nilai drawable yang diteruskan adalah null.
+- Jika consumer null, pemanggilan setImageDrawable dilewati.
+
+#### 3. Pembaruan displayedState
+- Jika Pair tidak null, mengambil elemen kedua.
+- Melakukan cast menjadi `BigPictureIconManager.DrawableState`.
+- Jika Pair null atau elemen kedua null, menggunakan `DrawableState.Empty.INSTANCE`.
+- Menyimpan state tersebut ke field `displayedState`.
+
+#### 4. Perilaku ketika consumer tidak tersedia
+Pembaruan `displayedState` tetap berlangsung meskipun `drawableConsumer` null. Dengan demikian, penerapan gambar ke consumer dan pembaruan state merupakan dua jalur yang terpisah.
+
+### Kesimpulan audit
+Method ini merupakan titik penerapan akhir hasil pemuatan gambar:
+- Memastikan eksekusi pada main thread.
+- Meneruskan drawable ke NotificationDrawableConsumer jika tersedia.
+- Memperbarui displayedState dengan state dari Pair atau Empty sebagai fallback.
+
+### Rantai pemanggilan terverifikasi
+`access$loadImage()`
+-> `withContext(bgDispatcher)`
+-> `loadImage$drawableAndState$1`
+-> `loadImageSync()`
+-> menghasilkan Pair
+-> `withContext(mainDispatcher)`
+-> `BigPictureIconManager$loadImage$2`
+-> `access$applyDrawableAndState()`
+-> `NotificationDrawableConsumer.setImageDrawable()`
+-> pembaruan `displayedState`.
+
+### Status
+- Audit loadImageSync() selesai.
+- Audit lambda background selesai.
+- Audit lambda main dispatcher selesai.
+- Audit access$applyDrawableAndState() selesai.
+- Belum ada perubahan Smali/XML.
+- Belum ada hook, build, atau pengujian runtime.
+
+### Target audit berikutnya
+Telusuri pemanggil `access$loadImage()` dan lifecycle pemuatan gambar pada BigPictureIconManager untuk memahami kondisi pemicu dan pengelolaan hasilnya.
