@@ -1511,3 +1511,73 @@ Output berakhir ketika proses perbandingan ukuran intrinsik drawable masih berla
 
 ### Target audit berikutnya
 Lanjutkan pembacaan `loadImageSync()` dari sekitar baris 650 sampai `.end method`.
+
+---
+
+## Audit Lengkap loadImageSync() — 17 Desember 2026
+
+### File
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
+
+### Method
+`loadImageSync(Landroid/graphics/drawable/Icon;)Lkotlin/Pair;`
+
+### Temuan akhir terverifikasi
+
+#### 1. Validasi placeholder
+- Mengambil `displayedState`.
+- Memeriksa apakah state merupakan `DrawableState.PlaceHolder`.
+- Mengambil `drawableSize` placeholder.
+- Membandingkan width dan height placeholder dengan `Drawable.getIntrinsicWidth()` dan `getIntrinsicHeight()`.
+- Jika berbeda, mencatat error dengan tag `BigPicImageLoader` dan pesan `Mismatch in dimensions, when replacing PlaceHolder ... with Drawable ...`.
+- Ketidakcocokan dimensi tidak langsung membatalkan hasil pemuatan.
+
+#### 2. Pembentukan hasil sukses
+Jika drawable tidak null:
+- Membuat `DrawableState.FullImage`.
+- Menyimpan icon ke field `FullImage.icon`.
+- Menyimpan ukuran intrinsik drawable ke `FullImage.drawableSize`.
+- Membuat `kotlin.Pair` dengan:
+  - elemen pertama: drawable hasil pemuatan;
+  - elemen kedua: `DrawableState.FullImage`.
+- Mengembalikan Pair tersebut.
+
+#### 3. Hasil gagal
+Jika drawable null, method mengembalikan null (`v6`).
+
+#### 4. Penanganan exception dan trace
+- Exception ditangkap melalui `catchall_0`.
+- Jika trace aktif, `Trace.traceEnd()` dipanggil sebelum exception dilempar kembali.
+- Pada jalur normal, trace juga ditutup sebelum hasil dikembalikan.
+
+#### 5. Pemetaan packed-switch
+Berdasarkan urutan entri packed-switch mulai dari nilai 1:
+- 1 -> `pswitch_4` (BitmapDrawable)
+- 2 -> `pswitch_3` (Resource)
+- 3 -> `pswitch_2` (Data bytes)
+- 4 -> `pswitch_1` (URI)
+- 5 -> `pswitch_0` (Adaptive bitmap)
+- 6 -> `pswitch_1` (URI)
+
+### Kesimpulan audit
+`loadImageSync()` memuat Icon menjadi Drawable, menangani fallback, menerapkan tint jika tersedia, memeriksa dimensi terhadap placeholder, lalu membentuk Pair berisi Drawable dan DrawableState.FullImage.
+
+Jika pemuatan gagal dan drawable null, hasilnya null. Exception diteruskan kembali setelah trace ditutup bila diperlukan.
+
+### Rantai pemanggilan yang telah diverifikasi
+`access$loadImage()`
+-> `loadImage$drawableAndState$1`
+-> `loadImageSync()`
+-> `Pair<Drawable, DrawableState.FullImage>`
+
+Hasil Pair kemudian diteruskan oleh `access$loadImage()` ke tahap main dispatcher melalui `BigPictureIconManager$loadImage$2`. Implementasi tahap main belum diaudit.
+
+### Status
+- Audit lengkap `loadImageSync()` selesai.
+- Belum ada perubahan Smali/XML.
+- Belum ada hook atau pengujian runtime.
+- Implementasi lambda main dispatcher masih belum diketahui.
+
+### Target audit berikutnya
+Periksa:
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$loadImage$2.smali`
