@@ -1258,3 +1258,24 @@ Telusuri implementasi DarkIconManager dan pemanggilan addIconGroup pada jalur Ho
 - Belum ada perubahan XML atau Smali.
 - Output audit selanjutnya dibatasi agar tidak membanjiri Termux.
 
+
+## Audit HomeStatusBarIconBlockListBinder Coroutine — 16 Desember 2026
+
+### File
+smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarIconBlockListBinder$bind$1.smali
+
+### Temuan terverifikasi
+1. Coroutine lambda menyimpan referensi DarkIconManager pada field $iconManager.
+2. invokeSuspend() memanggil StatusBarIconControllerImpl.addIconGroup(iconManager) pada baris 115.
+3. Lambda lanjutan HomeStatusBarIconBlockListBinder$bind$1$1 dibuat untuk memproses Flow block list.
+4. repeatOnLifecycle() digunakan untuk menjalankan proses sesuai lifecycle.
+5. Pada jalur cleanup, DarkIconManager.destroy() dipanggil dan instance dikeluarkan dari daftar terkait.
+6. Dengan demikian, keterlibatan DarkIconManager dalam jalur Home Status Bar telah terbukti melalui pemanggilan addIconGroup().
+
+### Kesimpulan
+DarkIconManager merupakan pengelola ikon pada jalur Home Status Bar yang terhubung ke StatusBarIconControllerImpl. Lifecycle dan cleanup dikelola oleh coroutine binder.
+
+### Langkah berikutnya
+Audit HomeStatusBarIconBlockListBinder$bind$1$1.smali untuk mengetahui bagaimana perubahan block list diterapkan kepada DarkIconManager.
+
+Belum ada perubahan XML atau Smali.
