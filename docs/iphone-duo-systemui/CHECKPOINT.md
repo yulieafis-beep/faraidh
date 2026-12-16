@@ -1174,3 +1174,39 @@ Jangan mengubah XML atau Smali sebelum jalur pemakaian status bar utama terverif
 ### Status proyek
 - Audit integrasi ikon status bar masih berlangsung.
 - BatteryBar dan pipeline Wi-Fi/mobile harus tetap dipertahankan.
+
+## Audit Dagger DarkIconManager dan TintedIconManager Factory — 16 Desember 2026
+
+### Temuan terverifikasi
+
+1. SwitchingProvider$41 memiliki method:
+   create(LinearLayout, StatusBarLocation, DarkIconDispatcher): DarkIconManager.
+
+2. Method create() membuat instance DarkIconManager dan mengambil dependency:
+   - WifiUiAdapter
+   - MobileUiAdapter
+   - MobileUiAdapterKairos melalui Dagger Lazy
+   - MobileContextProvider
+   - KairosNetwork
+   - Application CoroutineScope
+
+3. Constructor IconManager dipanggil dengan ViewGroup, StatusBarLocation, dan dependency Wi-Fi/mobile tersebut.
+
+4. DarkIconManager menerima DarkIconDispatcher dan dimensi horizontal margin dari resource 0x7f070c11.
+
+5. TintedIconManager$Factory menyimpan dependency WifiUiAdapter, MobileUiAdapter, MobileContextProvider, MobileUiAdapterKairos, KairosNetwork, dan AppScope.
+
+6. StatusBarRootKt menerima DarkIconManager provider dan TintedIconManager.Factory sebagai parameter. Lambda5 menyimpan dan meneruskan kedua dependency tersebut.
+
+7. Output audit belum membuktikan pemanggilan method pembuat instance TintedIconManager maupun titik pemasangan kedua instance ke status bar.
+
+### Kesimpulan sementara
+- DarkIconManager adalah jalur konkret pembuatan pengelola ikon dengan adapter Wi-Fi/mobile.
+- TintedIconManager.Factory memiliki dependency serupa.
+- Jangan mengubah kedua jalur sebelum lifecycle dan lokasi pemasangannya ditemukan.
+- Audit berikutnya perlu menelusuri seluruh body StatusBarRootKt dan method factory TintedIconManager.
+
+### Status modifikasi
+- Tidak ada perubahan Smali/XML.
+- Audit saja.
+- Pertahankan pipeline Wi-Fi/mobile dan fitur Infinity X.
