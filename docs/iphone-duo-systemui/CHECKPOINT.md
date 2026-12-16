@@ -1239,3 +1239,22 @@ Jangan mengubah XML atau Smali sebelum jalur pemakaian status bar utama terverif
 
 ### Langkah berikutnya
 Telusuri implementasi DarkIconManager dan pemanggilan addIconGroup pada jalur Home Status Bar untuk mengidentifikasi pengelola ikon status bar utama.
+
+## Audit Home Status Bar Binder — 16 Desember 2026
+
+### Temuan terverifikasi
+1. File smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.smali berukuran 230 byte dan tidak memiliki deklarasi method.
+2. HomeStatusBarIconBlockListBinder.smali memiliki method bind() dengan parameter:
+   - StatusIconContainer
+   - DarkIconManager
+   - Kotlin Flow
+   - StatusBarIconController
+3. Method bind() membuat coroutine lambda HomeStatusBarIconBlockListBinder$bind$1.
+4. Referensi ini merupakan jalur yang menjanjikan untuk menelusuri hubungan DarkIconManager dengan Home Status Bar, tetapi pemasangan manager ke icon group belum terbukti.
+
+### Keputusan
+- Jangan menganggap HomeStatusBarViewBinder sebagai implementasi utama karena file tersebut hampir kosong.
+- Audit berikutnya diarahkan ke HomeStatusBarIconBlockListBinder$bind$1 dan lambda turunannya.
+- Belum ada perubahan XML atau Smali.
+- Output audit selanjutnya dibatasi agar tidak membanjiri Termux.
+
