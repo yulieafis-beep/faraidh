@@ -1488,3 +1488,26 @@ Output lanjutan mengonfirmasi:
 
 ### Batas audit terbaru
 Output masih berhenti di tengah blok pembentukan pesan peringatan. Belum terlihat bagian akhir method, pembentukan `kotlin.Pair`, penutupan trace, dan penyelesaian exception.
+
+### Tambahan audit loadImageSync() — Tint, Trace, dan Placeholder — 17 Desember 2026
+
+Berdasarkan output lanjutan baris 540–680:
+
+1. Jalur resource melakukan fallback ke `Icon.loadDrawable(context)` apabila Resources tidak tersedia atau hasil ImageDecoder null.
+2. Jalur bitmap (`pswitch_4`) membuat `BitmapDrawable` menggunakan Resources dari Context dan bitmap dari Icon.
+3. Setelah drawable diperoleh:
+   - Method memeriksa `Icon.hasTint()`.
+   - Jika true, memanggil `Drawable.mutate()`.
+   - Mengambil tint melalui `Icon.getTintList()` dan menerapkannya dengan `Drawable.setTintList()`.
+   - Mengambil blend mode melalui `Icon.getTintBlendMode()` dan menerapkannya dengan `Drawable.setTintBlendMode()`.
+4. Jika trace aktif, method menutup trace melalui `Trace.traceEnd(0x1000)`.
+5. Jika drawable tidak null, method mengambil `displayedState` dari BigPictureIconManager.
+6. Method memeriksa apakah displayedState merupakan `DrawableState.PlaceHolder`.
+7. Jika benar, method mengambil `drawableSize`, width, dan height placeholder.
+8. Method mulai membuat Size baru dari `Drawable.getIntrinsicWidth()` dan `getIntrinsicHeight()` untuk dibandingkan dengan ukuran placeholder.
+
+### Batas audit
+Output berakhir ketika proses perbandingan ukuran intrinsik drawable masih berlangsung. Belum diketahui hasil perhitungan ukuran, pembentukan Pair, jalur drawable null, dan penanganan exception sampai akhir method.
+
+### Target audit berikutnya
+Lanjutkan pembacaan `loadImageSync()` dari sekitar baris 650 sampai `.end method`.
