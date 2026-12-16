@@ -1763,3 +1763,86 @@ Periksa isi:
 `smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$startLoadingJob$1.smali`
 
 Fokus pada constructor, field, create(), invoke(), dan invokeSuspend().
+
+---
+
+## Audit BigPictureIconManager$startLoadingJob$1 — 17 Desember 2026
+
+### File yang diperiksa
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$startLoadingJob$1.smali`
+
+### Method
+`invokeSuspend(Object): Object`
+
+### Temuan terverifikasi
+
+#### 1. Inisialisasi pencatatan
+- Mengambil `BigPictureStatsManager` dari field `statsManager` milik `BigPictureIconManager`.
+- Membuat identitas unik menggunakan `UUID.randomUUID()`.
+- Mengubah UUID menjadi String.
+- Memeriksa apakah ID sudah ada pada `startTimes`.
+- Jika belum digunakan, menyimpan waktu mulai menggunakan `System.nanoTime()` ke `startTimes`.
+- Jika ID sudah digunakan, mencatat pesan kesalahan melalui `Log.wtf()`.
+
+#### 2. Pemanggilan pemuatan gambar
+- Memanggil `BigPictureIconManager.access$loadImage(BigPictureIconManager, Icon, Continuation)`.
+- Icon berasal dari field `$icon`.
+- Pemanggilan dilakukan dalam blok `try/catchall`.
+- Jika coroutine mengalami suspension, method mengembalikan `COROUTINE_SUSPENDED`.
+
+#### 3. Penyelesaian pencatatan
+- Setelah `access$loadImage()` selesai, memanggil `BigPictureStatsManager.onEnd(String)`.
+- Jika `onEnd()` menghasilkan nilai Integer, nilainya diteruskan ke `trackEvent(Integer, Continuation)`.
+- Jika `trackEvent()` mengalami suspension, coroutine mengembalikan `COROUTINE_SUSPENDED`.
+- Jika tidak ada event yang perlu dicatat, coroutine mengembalikan `Unit`.
+
+#### 4. Penanganan exception
+- Jika pemanggilan `access$loadImage()` gagal, ID dihapus dari `startTimes`.
+- Setelah pembersihan, method tetap menjalankan jalur `onEnd()`.
+- Jika `onEnd()` menghasilkan kode event, method menjalankan `trackEvent()`.
+- Exception asli kemudian dilempar kembali.
+
+#### 5. Struktur coroutine
+- `invokeSuspend()` menggunakan state label untuk melanjutkan proses setelah suspension.
+- Field `L$0`, `L$1`, `L$2` dan `I$0`, `I$1`, `I$2` digunakan untuk mempertahankan nilai antar-suspension.
+- Terdapat jalur normal dan jalur penanganan exception.
+
+### Kesimpulan audit
+`BigPictureIconManager$startLoadingJob$1` merupakan coroutine yang membungkus proses `access$loadImage()` dengan pencatatan statistik waktu dan event.
+
+Kelas ini mengelola:
+- ID pencatatan unik.
+- Waktu mulai pemuatan.
+- Penyelesaian pencatatan.
+- Pembersihan data pencatatan ketika terjadi exception.
+- Pelaporan event melalui `trackEvent()`.
+
+Potongan ini belum membuktikan kondisi pemicu awal pemuatan gambar, siapa yang membuat job, atau bagaimana job dibatalkan.
+
+### Rantai yang telah dikonfirmasi
+`startLoadingJob$1.invokeSuspend()`
+-> membuat UUID
+-> mencatat waktu mulai
+-> `access$loadImage()`
+-> `BigPictureStatsManager.onEnd()`
+-> `trackEvent()` jika tersedia
+-> `Unit`
+
+### Status audit
+- [x] Struktur class dan field diperiksa.
+- [x] `invokeSuspend()` diperiksa sampai akhir.
+- [x] Jalur pemuatan gambar dikonfirmasi.
+- [x] Pencatatan waktu dan event dikonfirmasi.
+- [x] Jalur exception dan pembersihan `startTimes` dikonfirmasi.
+- [ ] Pemicu pembuatan job belum diketahui.
+- [ ] Lifecycle dan pembatalan job belum diketahui.
+- [ ] Hubungan dengan pemanggil `startLoadingJob()` belum ditelusuri.
+
+### Status modifikasi
+Tidak ada Smali atau XML yang diubah.
+Tidak ada hook yang ditambahkan.
+Belum dilakukan build atau pengujian runtime.
+
+### Target audit berikutnya
+Telusuri method pada `BigPictureIconManager.smali` yang membuat dan mengelola coroutine `startLoadingJob$1`, termasuk pemanggilnya, kondisi pemicu, dan mekanisme pembatalan job.
+
