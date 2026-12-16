@@ -723,3 +723,43 @@ Tanggal: 2026-12-16
 ### Langkah berikutnya
 Baca isi lengkap onViewAttached() dan onViewDetached() untuk
 mengidentifikasi semua view yang diikat, container, dan listener.
+
+## Audit: Isi lengkap PhoneStatusBarViewController
+
+Tanggal: 2026-12-16
+
+### Hasil terverifikasi: onViewAttached()
+- Mengambil tiga Clock melalui requireViewById:
+  - 0x7f0b0234
+  - 0x7f0b023a
+  - 0x7f0b0240
+- Ketiganya didaftarkan ke DarkIconDispatcher.
+- Mengambil endSideContainer dengan ID 0x7f0b0958.
+- Mengambil startSideContainer dengan ID 0x7f0b08cf.
+- Mengatur hover listener dan touch listener pada container.
+- Menghubungkan StatusBarLongPressGestureDetector.
+- Mendaftarkan ConfigurationListener.
+- Mendaftarkan tiga TunerService key:
+  - system:statusbar_extra_padding_start
+  - system:statusbar_extra_padding_top
+  - system:statusbar_extra_padding_end
+
+### Hasil terverifikasi: onViewDetached()
+- Menghapus TunerService listener.
+- Menghapus DarkIconDispatcher receiver untuk ketiga Clock.
+- Menghapus hover listener dari startSideContainer dan endSideContainer.
+- Menonaktifkan kesiapan ScopedUnfoldTransitionProgressProvider.
+- Menghapus ConfigurationListener.
+
+### Kesimpulan
+- PhoneStatusBarViewController mengelola Clock, interaksi container,
+  padding, konfigurasi, dan transisi status bar.
+- Tidak ditemukan pemasangan BatteryMeterView, UnifiedBatteryViewBinder,
+  ComposeView, atau system_icons secara langsung dalam dua metode ini.
+- Belum terbukti sebagai titik integrasi baterai iPhone Duo.
+- Tidak ada file XML atau Smali SystemUI yang diubah.
+
+### Langkah berikutnya
+Audit StatusBarIconController dan jalur StatusIconContainer untuk
+menemukan pengelola ikon status bar utama. Pertahankan komponen
+Infinity X yang sudah ada.
