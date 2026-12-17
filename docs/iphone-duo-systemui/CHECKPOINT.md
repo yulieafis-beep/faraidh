@@ -5384,3 +5384,26 @@ Callback `hide$1` hanya menyelesaikan perubahan visibility setelah fade-out. Mek
 Batas audit:
 Temuan ini hanya menjelaskan callback hide pada binder. Belum ada perubahan Smali, XML, resource, atau runtime.
 
+
+## Audit BigPictureIconManager — updateIcon dan consumer
+
+**Status: AUDIT SEBAGIAN SELESAI**
+
+File target:
+- `smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureLayoutInflaterFactory.smali`
+- `smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
+
+Temuan terverifikasi:
+1. `BigPictureLayoutInflaterFactory.instantiate()` menangani tipe layout bernilai 2.
+2. Factory mencocokkan nama class `BigPictureNotificationImageView`, membuat view tersebut, mengambil `ExpandableNotificationRow.mBigPictureIconManager`, lalu menyuntikkannya melalui `setIconManager()`.
+3. `BigPictureIconManager` mengimplementasikan interface `NotificationIconManager`.
+4. `updateIcon(NotificationDrawableConsumer, Icon)` menyimpan consumer ke field `drawableConsumer`.
+5. `updateIcon()` membatalkan `lastLoadingJob` sebelumnya jika tersedia.
+6. Method tersebut menghasilkan Runnable `BigPictureIconManager$updateIcon$1` yang menyimpan manager dan pasangan drawable/state.
+7. `access$applyDrawableAndState()` memeriksa main thread, kemudian meneruskan Drawable ke consumer melalui `NotificationDrawableConsumer.setImageDrawable()`.
+8. Referensi langsung dengan pola `NotificationIconManager;->updateIcon` belum ditemukan dalam pencarian awal. Pemanggilan interface perlu ditelusuri lebih lanjut.
+
+Kesimpulan sementara:
+BigPictureIconManager menjadi penghubung pemuatan gambar Big Picture dengan view melalui NotificationDrawableConsumer. Detail proses loading dan pemanggilan interface belum seluruhnya diaudit.
+
+Tidak ada perubahan Smali, XML, resource, atau runtime.
