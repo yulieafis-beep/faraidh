@@ -6206,3 +6206,20 @@ Temuan terverifikasi:
 Kesimpulan:
 Setelah animasi alpha keluar selesai, View menerima nilai visibility dari state yang diberikan. Nilai akhir tidak di-hardcode menjadi INVISIBLE atau GONE dalam callback.
 BatteryBarController menggunakan mekanisme generik ini bersama komponen Home Status Bar lainnya.
+
+## Audit FlowCollector HomeStatusBarViewBinderImpl $12$1
+
+File:
+smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl$bind$1$1$12$1.smali
+
+Temuan terverifikasi:
+- Class mengimplementasikan Kotlin FlowCollector.
+- emit() menerima objek VisibilityModel.
+- Satu VisibilityModel diterapkan melalui access$adjustVisibility() kepada:
+  1. notificationIconsArea
+  2. batteryBar
+  3. leftLogo
+- Ketiga komponen menggunakan objek VisibilityModel yang sama pada setiap emit.
+
+Kesimpulan:
+BatteryBarController, notification area, dan left logo mengikuti satu aliran visibilitas bersama. Sumber Flow belum diketahui dan harus ditelusuri dari coroutine induk $12.
