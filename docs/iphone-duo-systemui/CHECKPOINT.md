@@ -5792,3 +5792,21 @@ Temuan terverifikasi:
 Keputusan:
 - Fokus audit berikutnya adalah StatusBarInitializerImpl dan MultiDisplayStatusBarInitializerStore untuk menelusuri asal StatusBarRootFactory.
 - Tetap audit-only; tidak ada perubahan kode atau build.
+
+## Audit — jalur Dagger StatusBarInitializerImpl
+
+Temuan terverifikasi:
+- MultiDisplayStatusBarInitializerStore menyimpan factory bertipe:
+  DaggerReferenceGlobalRootComponent$ReferenceSysUIComponentImpl$SwitchingProvider$224.
+- Store mengambil StatusBarRootFactory melalui:
+  ReferenceSysUIDisplaySubcomponent.getStatusBarRootFactory().
+- Store mengambil HomeStatusBarComponent.Factory melalui:
+  ReferenceSysUIDisplaySubcomponent.getHomeStatusBarComponentFactory().
+- SwitchingProvider$224.create(...) menghasilkan StatusBarInitializerImpl.
+- StatusBarInitializerImpl memiliki field statusBarRootFactory.
+- StatusBarInitializerImpl menggunakan factory tersebut untuk membuat konten ComposeView StatusBarRoot.
+- Jalur injeksi binder belum selesai ditelusuri.
+
+Keputusan:
+- Tetap audit-only, tidak mengubah Smali/XML/resource dan tidak build.
+- Audit berikutnya menelusuri implementasi SwitchingProvider$224 serta sumber getStatusBarRootFactory().
