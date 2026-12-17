@@ -2865,3 +2865,30 @@ Alur pemuatan gambar memisahkan pekerjaan background dan tahap lanjutan pada mai
 
 ### Langkah berikutnya
 Audit file BigPictureIconManager$loadImage$2.smali.
+
+## Audit BigPictureIconManager$loadImage$2 — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$loadImage$2.smali
+
+### Hasil terverifikasi
+1. Coroutine menyimpan referensi BigPictureIconManager pada field this$0.
+2. Hasil gambar disimpan sebagai Kotlin Pair pada field $drawableAndState.
+3. invokeSuspend() memeriksa hasil coroutine melalui ResultKt.throwOnFailure().
+4. Coroutine mengambil manager dan Pair.
+5. Coroutine memanggil BigPictureIconManager.access$applyDrawableAndState(manager, pair).
+6. Setelah pemanggilan berhasil, coroutine mengembalikan Kotlin Unit.
+7. Label coroutine yang tidak valid memicu pesan "call to 'resume' before 'invoke' with coroutine".
+
+### Alur gambar yang telah terverifikasi
+loadImageSync()
+-> Pair(Drawable, DrawableState)
+-> bgDispatcher
+-> mainDispatcher
+-> BigPictureIconManager$loadImage$2
+-> access$applyDrawableAndState()
+-> NotificationDrawableConsumer.setImageDrawable()
+
+### Kesimpulan
+Jalur pemuatan gambar Big Picture sampai penerapan Drawable ke consumer telah terverifikasi. Audit berikutnya dapat beralih ke mekanisme pelepasan gambar atau lifecycle view.
+
