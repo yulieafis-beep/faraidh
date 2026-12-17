@@ -3621,3 +3621,51 @@ Mulai audit `IPhoneDuoNetworkView.java` dari bagian awal.
 ### Langkah berikutnya
 - Lanjutkan audit `IPhoneDuoNetworkView.java` mulai sekitar baris 281.
 
+
+## Audit IPhoneDuoNetworkView — Bagian 2 — 17 Desember 2026
+
+### Pemetaan resource
+- getNoInternetRes() mencari drawable `ic_no_internet_available`.
+- getStatusbarWifiRes() mencari `ic_statusbar_wifi`.
+- getWifiLevelRes() memetakan level 0–4 ke `ic_statusbar_wifi_signal_0` sampai `_4`.
+- getWifiNoAvailLevelRes() memetakan level 0–4 ke `ic_wifi_signal_0_no_available` sampai `_4`.
+- getWifiNoAvailRes() mencari `ic_wifi_signal_no_available`.
+- Resource dicari melalui Resources.getIdentifier() dan hasilnya disimpan dalam cache.
+- `ic_wifi_signal_no_available` belum terlihat dalam inventaris sumber yang telah diperiksa; perlu verifikasi.
+
+### Pengambilan kondisi jaringan
+- readNetworkState() mengatur ulang status jaringan sebelum membaca kondisi terbaru.
+- Membaca Settings.System `show_fourg_icon`, default 1.
+- Membaca Settings.Global `airplane_mode_on`.
+- Menggunakan ConnectivityManager.getActiveNetwork() dan getNetworkCapabilities().
+- Capability 16 digunakan untuk memeriksa NET_CAPABILITY_INTERNET.
+- Transport 1 digunakan untuk mendeteksi Wi-Fi.
+- Transport 0 digunakan untuk mendeteksi jaringan seluler.
+- Level Wi-Fi dihitung dengan WifiManager.calculateSignalLevel(RSSI, 5), lalu dibatasi 0–4.
+- Level seluler dibaca dari SignalStrength.getLevel(), lalu dibatasi 0–4.
+- `getDataNetworkType() == 19` menandai LTE Advanced (LTE+).
+
+### Logika titik sinyal
+- Wi-Fi diprioritaskan jika mWifiLevel >= 0.
+- Jika Wi-Fi tidak aktif dan data seluler aktif, level titik berasal dari mSignalLevel.
+- Jika tidak ada keduanya, level efektif menjadi 0.
+- syncAnimationTargets() menyelaraskan target ikon tengah, mode pesawat, dan animasi titik.
+- Animasi ikon tengah dan mode pesawat menggunakan 28 tick.
+- Animasi titik menggunakan 38 tick.
+
+### Tint dan lifecycle
+- updateTint() menggunakan DarkIconDispatcher.getTint().
+- onDarkChanged() memperbarui dark rect, intensity, dan tint.
+- onAttachedToWindow() mendaftarkan DarkReceiver, memperbarui tint, menghapus callback lama, lalu memanggil run().
+- onDetachedFromWindow() menghapus callback dan melepas DarkReceiver.
+- readNetworkState() menangkap Throwable tanpa logging; penyebab kegagalan tidak terlihat.
+
+### Batas kesimpulan
+- Interval polling belum diketahui.
+- Belum diperiksa implementasi run() dan onDraw() secara lengkap.
+- Ketersediaan `ic_wifi_signal_no_available` belum terverifikasi.
+- Belum ada perubahan pada SystemUI asli.
+
+### Langkah berikutnya
+- Audit lanjutan IPhoneDuoNetworkView.java mulai sekitar baris 561.
+
