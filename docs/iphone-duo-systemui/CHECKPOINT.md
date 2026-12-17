@@ -5764,3 +5764,16 @@ Temuan terverifikasi:
 Keputusan:
 - Tetap audit-only. Belum mengubah Smali, XML, resource, atau melakukan build.
 - Langkah berikutnya adalah menemukan lokasi aktual DaggerReferenceGlobalRootComponent dan menelusuri konstruksi StatusBarRootFactory serta pengisian field homeStatusBarViewBinder.
+
+## Audit — pencarian lokasi Dagger dan constructor StatusBarRootFactory
+
+Temuan terverifikasi:
+- find pada smali_classes* tidak menemukan file bernama DaggerReferenceGlobalRootComponent*.smali.
+- Terdapat 26 file yang memuat referensi HomeStatusBarViewBinderImpl.
+- Pencarian pemanggilan StatusBarRootFactory;-><init> tidak menghasilkan file.
+- Lokasi implementasi Dagger, konstruksi StatusBarRootFactory, dan injeksi HomeStatusBarViewBinder masih belum teridentifikasi.
+
+Catatan:
+- Hasil kosong tidak membuktikan Dagger tidak digunakan.
+- Tetap audit-only; tidak ada perubahan Smali, XML, resource, atau build.
+- Audit berikutnya akan mencari referensi Dagger berdasarkan isi file dan mempersempit 26 file pemuat referensi HomeStatusBarViewBinderImpl.
