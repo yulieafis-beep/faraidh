@@ -4986,3 +4986,53 @@ Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit BatteryBarController.addBars() dan hubungan parameter constructor dengan konfigurasi lokasi, style, dan orientasi.
 
+
+## Audit BatteryBarController.addBars() — 17 Desember 2026
+
+### File
+smali/com/android/systemui/infinity/batterybar/BatteryBarController.smali
+
+### Alur awal
+- Memanggil removeAllViews().
+- Jika mLocation == 0, tidak membuat BatteryBar.
+- Jika aktif, memanggil configThickness().
+- Membaca SharedPreferences bernama status_bar.
+- Mengambil key last_battery_level.
+- Nilai default level baterai adalah 50.
+- Menyimpan hasil ke mBatteryLevel.
+
+### Perilaku mStyle
+- Style 0: membuat satu BatteryBar.
+- Style 1: membuat dua BatteryBar.
+- Style 2: membuat satu BatteryBar dengan rotasi 180 derajat.
+- Nilai selain 0, 1, dan 2: tidak membuat BatteryBar.
+
+### Parameter constructor
+Semua BatteryBar dibuat dengan:
+- mBatteryLevel.
+- Context controller.
+- mBatteryCharging.
+- isVertical.
+
+### Detail style 1
+- Kedua BatteryBar menggunakan level baterai dan status charging yang sama.
+- Salah satu View diputar 180 derajat.
+- Urutan penambahan View berbeda berdasarkan orientasi vertical.
+
+### Temuan dan batasan
+- Makna fisik setiap nilai mLocation belum dipastikan dari addBars() saja.
+- removeAllViews() dipanggil setiap addBars(), sehingga View lama dilepas sebelum konfigurasi baru dibuat.
+- Makna lengkap lokasi perlu ditelusuri melalui layout dan pemanggil controller.
+
+### Keputusan integrasi
+Jangan mengambil alih BatteryBarController.
+Jangan menggunakan removeAllViews() untuk memasang komponen iPhone Duo.
+Pertahankan mLocation, mStyle, configThickness(), dan seluruh mekanisme BatteryBar Infinity X.
+
+### Status
+Audit addBars() selesai.
+Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit pemetaan mLocation dan mStyle dari onTuningChanged(), termasuk kemungkinan nilai posisi yang digunakan ROM.
+
