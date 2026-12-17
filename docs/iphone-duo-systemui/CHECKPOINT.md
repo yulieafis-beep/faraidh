@@ -4220,3 +4220,47 @@ Audit layout selesai. Tidak ada modifikasi resource.
 ### Langkah berikutnya
 Audit keyguard_status_bar.xml untuk memastikan penggunaan system_icons di konteks keyguard tidak terganggu oleh rencana integrasi.
 
+
+## Audit keyguard_status_bar.xml — 17 Desember 2026
+
+### Lokasi
+res/layout/keyguard_status_bar.xml
+
+### Struktur terverifikasi
+Root:
+- KeyguardStatusBarView
+- ID: keyguard_header
+
+Komponen:
+- status_icon_area
+- sign_out_button_container
+- user_switcher_container
+- system_icons_container
+- multi_user_avatar
+- cutout_space_view
+- keyguard_carrier_text
+
+### Temuan penting
+system_icons_container menggunakan:
+- FrameLayout
+- ID: system_icons_container
+- Include: @layout/system_icons
+
+Dengan demikian, system_icons.xml digunakan kembali oleh layout keyguard.
+
+### Dampak terhadap rencana port
+Perubahan system_icons.xml berpotensi memengaruhi:
+1. Status bar utama.
+2. Area ikon pada layar kunci.
+
+Integrasi iPhone Duo harus mempertimbangkan kedua konteks tersebut agar tampilan keyguard, avatar, user switcher, dan carrier text tetap berfungsi.
+
+### Keputusan
+Jangan menganggap system_icons.xml hanya digunakan oleh status bar utama. Kompatibilitas keyguard wajib dipertahankan.
+
+### Status
+Audit selesai. Tidak ada perubahan XML atau Smali.
+
+### Langkah berikutnya
+Cari seluruh layout XML yang meng-include system_icons untuk memetakan semua pemakainya.
+
