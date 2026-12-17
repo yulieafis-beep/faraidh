@@ -2829,3 +2829,19 @@ startLoadingJob$1 mengatur pemuatan asynchronous dan pencatatan statistik. Lokas
 
 ### Langkah berikutnya
 Audit method access$loadImage() pada BigPictureIconManager.smali untuk mengetahui proses pemuatan dan penerapan hasil gambar.
+
+## Audit parsial access$loadImage() — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali
+
+### Hasil terverifikasi
+1. access$loadImage() merupakan fungsi suspend Kotlin.
+2. Fungsi mengambil bgDispatcher dari BigPictureIconManager.
+3. Fungsi membuat coroutine BigPictureIconManager$loadImage$drawableAndState$1.
+4. Coroutine dijalankan melalui BuildersKt.withContext() menggunakan bgDispatcher.
+5. Hasil operasi diharapkan berupa Kotlin Pair.
+6. Output audit baru sampai sekitar baris 182; penanganan hasil dan kelanjutan fungsi belum diperiksa.
+
+### Langkah berikutnya
+Baca kelanjutan access$loadImage() mulai baris 175 sampai akhir method.
