@@ -5407,3 +5407,44 @@ Kesimpulan sementara:
 BigPictureIconManager menjadi penghubung pemuatan gambar Big Picture dengan view melalui NotificationDrawableConsumer. Detail proses loading dan pemanggilan interface belum seluruhnya diaudit.
 
 Tidak ada perubahan Smali, XML, resource, atau runtime.
+
+## Audit BigPictureIconManager — alur lengkap loadImageSync
+
+**Status: AUDIT SELESAI**
+
+File utama:
+`smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
+
+File coroutine:
+`BigPictureIconManager$loadImage$drawableAndState$1.smali`
+`BigPictureIconManager$loadImage$1.smali`
+`BigPictureIconManager$loadImage$2.smali`
+`BigPictureIconManager$updateIcon$1.smali`
+
+Temuan terverifikasi:
+
+1. `updateIcon()` menyimpan NotificationDrawableConsumer dan membatalkan loading sebelumnya jika ada.
+2. `loadImage()` menjalankan `loadImageSync()` melalui background dispatcher.
+3. Hasil Pair diteruskan melalui main dispatcher.
+4. `loadImageSync()` menggunakan ImageLoaderImpl, Context, maxWidth, dan maxHeight.
+5. Jalur Icon yang terlihat dalam packed-switch mencakup:
+   - Bitmap yang dibungkus sebagai AdaptiveIconDrawable.
+   - URI melalui ContentResolver dan ImageDecoder.
+   - DATA melalui ImageDecoder.Source.
+   - RESOURCE melalui resolveResourcesForIcon() dan ImageDecoder.
+   - BitmapDrawable.
+   - Fallback Icon.loadDrawable(Context).
+6. Jika Icon mempunyai tint, Drawable dimutasi lalu diberi TintList dan TintBlendMode.
+7. Jika Drawable null, method mengembalikan null.
+8. Jika state sebelumnya PlaceHolder, ukuran placeholder dibandingkan dengan ukuran intrinsik Drawable. Ketidakcocokan dicatat sebagai error dengan tag BigPicImageLoader.
+9. Jika Drawable berhasil, method membuat Pair berisi Drawable dan DrawableState.FullImage. State menyimpan Icon dan ukuran Drawable.
+10. Callback updateIcon$1 meneruskan hasil ke access$applyDrawableAndState().
+11. access$applyDrawableAndState() berjalan di main thread, mengirim Drawable ke consumer melalui setImageDrawable(), lalu memperbarui displayedState.
+12. Factory menghubungkan ExpandableNotificationRow.mBigPictureIconManager ke BigPictureNotificationImageView melalui setIconManager().
+
+Kesimpulan:
+Alur Big Picture telah ditelusuri dari factory, manager, coroutine, proses loading, pembentukan state, hingga penerapan Drawable ke view.
+
+Batas audit:
+Mekanisme ini khusus gambar Big Picture notifikasi. Bukan jalur utama ikon baterai atau sinyal status bar. Tidak ada perubahan Smali, XML, resource, atau runtime.
+
