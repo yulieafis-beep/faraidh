@@ -3035,3 +3035,22 @@ Potongan ini menunjukkan bagian akhir updateIcon(). Penanganan awal dan pemeriks
 ### Langkah berikutnya
 Audit sumber konfigurasi maxWidth dan maxHeight serta bagaimana nilai tersebut ditentukan.
 
+
+## Audit field maxWidth dan maxHeight — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali
+
+### Hasil terverifikasi
+1. maxWidth dideklarasikan sebagai field public bertipe int.
+2. maxHeight dideklarasikan sebagai field public bertipe int.
+3. Kedua field dibaca oleh loadImageSync().
+4. Kedua field dibaca oleh updateIcon() untuk menentukan batas ukuran placeholder.
+5. Pencarian pada file ini belum memperlihatkan instruksi iput yang mengisi kedua field tersebut.
+
+### Kesimpulan
+Sumber nilai maxWidth dan maxHeight belum teridentifikasi. Penetapan nilainya perlu ditelusuri pada constructor atau kelas lain yang menginisialisasi BigPictureIconManager.
+
+### Langkah berikutnya
+Cari seluruh referensi BigPictureIconManager dan penulisan field maxWidth serta maxHeight di direktori hasil decompile SystemUI.
+
