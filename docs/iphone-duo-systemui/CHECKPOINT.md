@@ -5597,3 +5597,41 @@ Audit saja. Tidak ada perubahan Smali, XML, resource, atau build.
 ### Langkah berikutnya
 
 Telusuri konstruksi dan injection field `homeStatusBarViewBinder` pada StatusBarRootFactory, termasuk provider Dagger yang memasok implementasi konkretnya.
+
+## AUDIT UPDATE — STATUSBAR ROOT FACTORY DAN SUMBER HOME BINDER (2026-12-17)
+
+### Temuan terverifikasi
+
+1. `StatusBarRootFactory.smali` memiliki field publik:
+   `homeStatusBarViewBinder`
+   dengan tipe `HomeStatusBarViewBinder`.
+
+2. `StatusBarRootFactory$$ExternalSyntheticLambda0.smali` membaca field tersebut menggunakan `iget-object` dan meneruskannya ke jalur `StatusBarRoot`.
+
+3. Pencarian referensi konstruksi:
+   `StatusBarRootFactory;-><init>`
+   tidak menghasilkan keluaran.
+
+4. Pencarian konstruksi implementasi:
+   `HomeStatusBarViewBinderImpl;-><init>`
+   dan `new-instance` untuk implementasi tersebut tidak menghasilkan keluaran.
+
+5. Pencarian assignment berdasarkan nama field hanya memperlihatkan deklarasi field dan pembacaan oleh lambda pada hasil yang dikirim. Belum ditemukan instruksi assignment `iput-object` untuk field tersebut.
+
+6. Pencarian constructor menggunakan pola `.method.*<init>` pada file `StatusBarRootFactory.smali` juga tidak menghasilkan keluaran.
+
+### Kesimpulan sementara
+
+- Jalur pembacaan field binder menuju `StatusBarRoot` sudah diketahui.
+- Mekanisme pengisian field `homeStatusBarViewBinder` belum ditemukan.
+- Belum ada bukti cukup untuk menyatakan binder dibuat langsung atau disediakan oleh Dagger SwitchingProvider tertentu.
+- Asal `$batteryView` pada coroutine Home masih belum diketahui.
+- Belum ada bukti bahwa tampilan baterai Home menggunakan UnifiedBattery Compose.
+
+### Status
+
+Audit statis saja. Tidak ada perubahan Smali, XML, resource, atau build.
+
+### Langkah berikutnya
+
+Periksa generated Dagger component dan provider yang berkaitan dengan `StatusBarRootFactory`, `HomeStatusBarViewBinder`, serta kemungkinan field injection.
