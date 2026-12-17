@@ -3458,3 +3458,38 @@ Audit classes.dex milik iPhone Duo untuk menemukan kelas, method, controller, da
 - Belum ada perubahan pada SystemUI asli.
 - Audit implementasi akan dimulai dari kelas baterai.
 
+
+## Audit Implementasi IPhoneDuoBatteryView — Bagian 1 — 17 Desember 2026
+
+### Identitas kelas
+- Source: `IPhoneDuoBatteryView.java`
+- Package: `com.android.systemui.ios.statusbar`
+- Parent: `android.view.View`
+- Implements:
+  - `Runnable`
+  - `DarkIconDispatcher.DarkReceiver`
+
+### Temuan terverifikasi
+- Konstruktor membuat IntentFilter untuk `android.intent.action.BATTERY_CHANGED`.
+- Menggunakan Canvas, Paint, Path, RectF, Matrix, dan Shader.
+- Menggunakan SweepGradient untuk dukungan shader.
+- Path ikon petir dibuat melalui PathParser dari path data.
+- Persentase baterai digambar langsung menggunakan Canvas.drawText().
+- Indikator baterai digambar menggunakan Canvas.drawArc().
+- Memiliki transisi animasi antara ikon petir dan teks persentase.
+- Penghitung transisi menggunakan `mTransTick` dengan batas 32 tick.
+- Animasi label charging menggunakan `mLabelTick`, dengan batas yang terlihat pada 375, 407, dan 782.
+- Memiliki state `mCharging`, `mPrevCharging`, `mShowPercent`, `mRainbowStyle`, dan `mAnimEnabled`.
+- Memiliki shader `mRainbowFillShader` dan `mRainbowTrackShader`.
+- Mengimpor Settings dan PowerManager; penggunaan aktualnya belum diaudit.
+
+### Batas kesimpulan
+- Belum diketahui alur pembacaan level baterai secara lengkap.
+- Belum diketahui registrasi dan pelepasan receiver.
+- Belum diketahui cara membaca ketiga preference iPhone Duo.
+- Belum diketahui siklus hidup Runnable dan animasi.
+- Belum ada perubahan pada SystemUI asli.
+
+### Langkah berikutnya
+- Audit lanjutan source `IPhoneDuoBatteryView.java`, mulai sekitar baris 281.
+
