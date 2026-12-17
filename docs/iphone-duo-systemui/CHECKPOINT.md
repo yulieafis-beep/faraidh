@@ -5918,3 +5918,23 @@ Kesimpulan:
 
 Langkah berikutnya:
 Audit pemetaan parameter dan pemanggilan HomeStatusBarViewBinder di StatusBarRootKt untuk memastikan titik binding yang tepat.
+
+## Audit StatusBarRootKt — 17 Desember 2026
+
+File:
+`smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootKt.smali`
+
+Temuan terverifikasi:
+- Fungsi utama `StatusBarRoot()` menerima `HomeStatusBarViewBinder` sebagai parameter keempat.
+- Pada sekitar baris 761, binder disimpan ke field `f$12` pada `StatusBarRootKt$$ExternalSyntheticLambda3`.
+- Pada sekitar baris 867, binder juga disimpan ke field `f$3` pada `StatusBarRootKt$$ExternalSyntheticLambda5`.
+- Pencarian pemanggilan langsung `.bind()` atau `HomeStatusBarViewBinderImpl.bind()` di file ini tidak menemukan hasil.
+- Lambda3 telah diketahui dari audit sebelumnya melakukan pemanggilan HomeStatusBarViewBinderImpl.bind().
+
+Kesimpulan:
+- StatusBarRootKt meneruskan binder ke lambda, bukan memanggil bind secara langsung pada file ini.
+- Peran lambda5 belum diketahui.
+- Belum ada perubahan Smali atau resource.
+
+Langkah berikutnya:
+Audit field dan method StatusBarRootKt$$ExternalSyntheticLambda5 untuk mengetahui fungsi binder pada jalur tersebut.
