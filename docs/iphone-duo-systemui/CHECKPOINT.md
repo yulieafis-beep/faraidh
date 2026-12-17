@@ -6077,3 +6077,19 @@ Belum ada perubahan Smali atau resource.
 
 Langkah berikutnya:
 Audit penggunaan `$batteryView` dan `$batteryBar` di HomeStatusBarViewBinderImpl$bind$1$1.smali.
+
+## Audit HomeStatusBarViewBinderImpl$bind$1$1
+
+Temuan:
+- `$batteryView` dibaca pada sekitar baris 123 dan 540.
+- `$batteryBar` dibaca pada sekitar baris 155 dan 580.
+- Keduanya diteruskan ke constructor:
+  `HomeStatusBarViewBinderImpl$bind$1$1$12`
+  pada sekitar baris 586.
+- Ada pemanggilan View.setVisibility() sekitar baris 506, tetapi target view belum dipastikan.
+- Belum ditemukan pemanggilan langsung method BatteryBarController dalam hasil grep.
+
+Kesimpulan:
+Coroutine `$12` merupakan target audit berikutnya karena menerima batteryView dan BatteryBarController secara bersamaan.
+
+Belum ada perubahan Smali atau resource.
