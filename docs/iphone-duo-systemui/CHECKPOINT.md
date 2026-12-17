@@ -6406,3 +6406,42 @@ Audit-only. Tidak ada perubahan Smali, XML, resource, atau APK.
 
 ### Langkah berikutnya
 Telusuri pembentukan `MultipleOngoingActivityChipsModel.active` dan sumber nilai `isHidden` untuk memahami kapan chip dianggap aktif dan tersembunyi.
+
+## Audit: struktur model Active dan Multiple Chips
+
+### OngoingActivityChipModel.Active
+File:
+`smali_classes2/com/android/systemui/statusbar/chips/ui/model/OngoingActivityChipModel$Active.smali`
+
+Temuan:
+- `isHidden` merupakan field final bertipe Boolean.
+- Konstruktor menerima nilai tersebut melalui parameter `p10`.
+- Konstruktor menyimpan nilai menggunakan `iput-boolean` ke field `isHidden`.
+- Dengan demikian, nilai tersembunyi sudah tersedia pada objek Active ketika model dibentuk.
+
+### MultipleOngoingActivityChipsModel
+File:
+`smali_classes2/com/android/systemui/statusbar/chips/ui/model/MultipleOngoingActivityChipsModel.smali`
+
+Memiliki tiga field daftar:
+- `active`
+- `inactive`
+- `overflow`
+
+### Lokasi pemrosesan isHidden
+Pencarian referensi menemukan:
+- `chips/ui/compose/OngoingActivityChipsKt.smali`
+- `chips/ui/viewmodel/OngoingActivityChipsViewModel$special$$inlined$map$1$2.smali`
+- `chips/ui/viewmodel/OngoingActivityChipsViewModel$special$$inlined$map$3$2.smali`
+- `chips/ui/viewmodel/OngoingActivityChipsViewModel$unrefinedChips$2.smali`
+
+Belum diketahui aturan yang menentukan nilai isHidden. Referensi tersebut merupakan target audit lanjutan.
+
+### Kesimpulan
+HomeStatusBarViewModelImpl menggunakan nilai isHidden yang sudah tersimpan pada setiap Active chip. Sumber keputusan nilai tersebut berada di jalur pembentukan/pemrosesan model chip, belum terbukti pada tahap ini.
+
+### Status
+Audit-only. Tidak ada perubahan Smali, XML, resource, atau APK.
+
+### Langkah berikutnya
+Audit OngoingActivityChipsViewModel, terutama unrefinedChips dan dua mapper yang membaca isHidden.
