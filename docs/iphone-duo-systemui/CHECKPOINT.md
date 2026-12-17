@@ -5777,3 +5777,18 @@ Catatan:
 - Hasil kosong tidak membuktikan Dagger tidak digunakan.
 - Tetap audit-only; tidak ada perubahan Smali, XML, resource, atau build.
 - Audit berikutnya akan mencari referensi Dagger berdasarkan isi file dan mempersempit 26 file pemuat referensi HomeStatusBarViewBinderImpl.
+
+## Audit — penyempitan referensi Home Binder dan Dagger
+
+Temuan terverifikasi:
+- Dari pencarian HomeStatusBarViewBinderImpl di luar package binder, hanya ditemukan satu file:
+  StatusBarRootKt$$ExternalSyntheticLambda3.smali.
+- File tersebut merupakan jalur pemanggilan HomeStatusBarViewBinderImpl yang telah ditemukan pada audit sebelumnya.
+- Pencarian nama DaggerReferenceGlobalRootComponent menemukan sejumlah referensi di package SystemUI, termasuk kelas shortcut dan keyguard.
+- Pencarian SwitchingProvider juga menemukan referensi pada kelas-kelas tersebut.
+- Belum ditemukan file definisi DaggerReferenceGlobalRootComponent maupun sumber injeksi HomeStatusBarViewBinder.
+- StatusBarRootFactory belum ditemukan pemanggilan constructornya.
+
+Keputusan:
+- Fokus audit berikutnya adalah StatusBarInitializerImpl dan MultiDisplayStatusBarInitializerStore untuk menelusuri asal StatusBarRootFactory.
+- Tetap audit-only; tidak ada perubahan kode atau build.
