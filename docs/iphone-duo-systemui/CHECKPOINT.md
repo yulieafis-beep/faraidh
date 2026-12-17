@@ -2659,3 +2659,35 @@ Alur updateIcon telah terpetakan sampai titik eksekusi Runnable. Titik berikutny
 
 ### Langkah berikutnya
 Audit implementasi access$applyDrawableAndState() pada BigPictureIconManager.smali.
+
+## Audit access$applyDrawableAndState — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali
+
+### Hasil terverifikasi
+1. access$applyDrawableAndState() memastikan eksekusi pada Main Thread melalui Assert.isMainThread().
+2. Mengambil drawableConsumer dari field BigPictureIconManager.
+3. Mengambil elemen pertama Kotlin Pair sebagai Drawable.
+4. Mengirim Drawable melalui NotificationDrawableConsumer.setImageDrawable(Drawable).
+5. Jika Pair null, Drawable yang dikirim adalah null.
+6. Elemen kedua Pair diambil sebagai BigPictureIconManager.DrawableState.
+7. Jika state null atau Pair null, digunakan DrawableState.Empty.
+8. State akhir disimpan ke field displayedState.
+
+### Kesimpulan audit jalur gambar
+Alur telah terverifikasi:
+Framework BigPictureNotificationImageView.setImageIcon()
+-> NotificationIconManager.updateIcon()
+-> Runnable.run()
+-> BigPictureIconManager.access$applyDrawableAndState()
+-> NotificationDrawableConsumer.setImageDrawable(Drawable).
+
+BigPictureIconManager mengirim Drawable kembali melalui interface framework pada Main Thread. Tidak ditemukan kebutuhan pemanggilan langsung ke ImageView dalam jalur ini.
+
+### Status
+Jalur pengiriman Drawable dari SystemUI ke framework berhasil dipetakan.
+Belum ada perubahan Smali, XML, resource, hook, build, atau runtime test.
+
+### Langkah berikutnya
+Audit sumber pembuatan dan isi Kotlin Pair, terutama createPlaceHolder(), loadImageSync(), dan DrawableState, untuk memahami jenis Drawable dan state yang digunakan sebelum penerapan.
