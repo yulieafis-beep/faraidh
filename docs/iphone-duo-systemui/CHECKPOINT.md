@@ -5078,3 +5078,42 @@ Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit konstruktor BatteryBarController dan inisialisasi field awal untuk melengkapi pemetaan konfigurasi controller.
 
+
+## Audit BatteryBarController constructor — 17 Desember 2026
+
+### File
+smali/com/android/systemui/infinity/batterybar/BatteryBarController.smali
+
+### Constructor
+<init>(Landroid/content/Context;Landroid/util/AttributeSet;)V
+
+### Inisialisasi eksplisit
+- mAttached = false.
+- mBatteryLevel = 0.
+- mBatteryCharging = false.
+- isVertical = false.
+- Membuat BatteryBarController$1 sebagai IntentReceiver.
+
+### Field tanpa inisialisasi eksplisit
+Mengikuti default tipe primitif Java:
+- mLocation = 0.
+- mStyle = 0.
+- mThickness = 0.
+
+### Temuan
+- Constructor belum membaca status baterai.
+- Orientasi awal horizontal.
+- mLocation awal 0 menyebabkan addBars() tidak membuat bar sebelum lokasi diaktifkan.
+- mThickness awal 0 bukan bukti ketebalan akhir nol karena dapat diperbarui melalui TunerService.
+
+### Kesimpulan integrasi
+Pertahankan inisialisasi controller dan receiver bawaan Infinity X.
+Jangan mengubah default controller untuk kebutuhan iPhone Duo.
+
+### Status
+Audit constructor BatteryBarController selesai.
+Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit BatteryBarController.onAttachedToWindow() untuk memeriksa penentuan orientasi, registrasi receiver, dan pendaftaran TunerService.
+
