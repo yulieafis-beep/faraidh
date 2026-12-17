@@ -6296,3 +6296,38 @@ Dengan demikian BatteryBar Home berbagi aturan visibilitas container notifikasi.
 
 ### Langkah berikutnya
 Audit jalur `isAnyChipVisible` untuk memahami kondisi yang membuat input kedua bernilai true, lalu lanjutkan penelusuran aturan visibility Home sebelum menentukan strategi port iPhone Duo.
+
+## Audit lanjutan: sumber isAnyChipVisible
+
+File:
+`smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/viewmodel/HomeStatusBarViewModelImpl.smali`
+
+### Dua input terverifikasi
+Flow dibentuk melalui:
+`FlowKt.flowCombine(v5, v7, isAnyChipVisibleCallback)`
+
+- Input pertama `v5`: field `hasOngoingActivityChips`.
+- `hasOngoingActivityChips` adalah Flow hasil transformasi dari `chipsVisibilityModel`.
+- `chipsVisibilityModel` dibentuk dari `OngoingActivityChipsViewModel.chips` dan Flow `canShowOngoingActivityChips`.
+- Input kedua `v7`: register yang dipindahkan dari `p4`, yaitu `StatusBarVisibilityInteractor.canShowOngoingActivityChips`.
+
+### Logika callback
+`HomeStatusBarViewModelImpl$isAnyChipVisible$1`:
+- Membaca dua Boolean.
+- Menghasilkan true hanya jika keduanya true.
+- Secara logika: `hasOngoingActivityChips && canShowOngoingActivityChips`.
+
+### Dampak ke Home status bar
+`isAnyChipVisible` menjadi input kedua dari `isNotificationIconContainerVisible`.
+Jika true, callback notification container menghasilkan GONE.
+Visibility yang sama diterapkan kepada notificationIconsArea, batteryBar, dan leftLogo.
+
+### Batas kesimpulan
+Telah terverifikasi adanya coupling antara kondisi Ongoing Activity Chips dan visibilitas BatteryBar Home.
+Belum diaudit detail transformasi `chipsVisibilityModel` dan makna Boolean `hasOngoingActivityChips`; jangan menyimpulkan perilaku spesifik chip di luar logika yang terbukti.
+
+### Status
+Audit-only. Tidak ada perubahan Smali/XML/resource/APK.
+
+### Langkah berikutnya
+Audit callback `chipsVisibilityModel` untuk mengetahui bagaimana daftar `OngoingActivityChipsViewModel.chips` dikonversi menjadi `ChipsVisibilityModel`, lalu bagaimana `hasOngoingActivityChips` memperoleh Boolean.
