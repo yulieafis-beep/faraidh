@@ -6366,3 +6366,43 @@ Audit-only. Tidak ada perubahan Smali, XML, resource, atau APK.
 
 ### Langkah berikutnya
 Audit `special$$inlined$map$1$2.smali` dan lokasi pembuatan mapper untuk memastikan cabang yang menghasilkan `hasOngoingActivityChips`.
+
+## Audit terverifikasi: logika hasOngoingActivityChips
+
+File:
+`smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/viewmodel/HomeStatusBarViewModelImpl$special$$inlined$map$1$2.smali`
+
+Cabang yang relevan:
+- `$r8$classId = 0`
+- Mapper menerima `ChipsVisibilityModel`.
+- Mengambil `ChipsVisibilityModel.chips`.
+- Mengambil `MultipleOngoingActivityChipsModel.active`.
+
+### Logika Boolean
+- Jika `active` kosong, hasil false.
+- Jika tidak kosong, iterasi setiap `OngoingActivityChipModel.Active`.
+- Memeriksa field `isHidden`.
+- Jika ditemukan satu chip dengan `isHidden == false`, hasil true.
+- Jika semua chip yang diperiksa tersembunyi, hasil false.
+
+Makna:
+`hasOngoingActivityChips` menunjukkan keberadaan minimal satu active chip yang tidak tersembunyi.
+
+### Rantai dampak ke BatteryBar
+1. `hasOngoingActivityChips` berasal dari pemeriksaan active chip yang tidak tersembunyi.
+2. `isAnyChipVisible` menggabungkannya dengan `canShowOngoingActivityChips`.
+3. Jika keduanya true, `isAnyChipVisible` true.
+4. Kondisi tersebut membuat `isNotificationIconContainerVisible` menghasilkan GONE.
+5. Flow visibility yang sama diterapkan kepada `notificationIconsArea`, `batteryBar`, dan `leftLogo`.
+
+### Kesimpulan
+BatteryBar Home memiliki ketergantungan visibilitas terhadap kondisi Ongoing Activity Chips melalui Flow visibilitas notification icon container. Ini bukan pemeriksaan status baterai.
+
+### Batas audit
+Belum ditelusuri sumber pembentukan daftar `active` dan asal field `isHidden`.
+
+### Status
+Audit-only. Tidak ada perubahan Smali, XML, resource, atau APK.
+
+### Langkah berikutnya
+Telusuri pembentukan `MultipleOngoingActivityChipsModel.active` dan sumber nilai `isHidden` untuk memahami kapan chip dianggap aktif dan tersembunyi.
