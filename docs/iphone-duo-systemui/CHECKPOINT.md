@@ -4897,3 +4897,50 @@ Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit constructor BatteryBar untuk memahami inisialisasi level baterai, orientasi, dan parameter awal View.
 
+
+## Audit BatteryBar constructor — 17 Desember 2026
+
+### File
+smali/com/android/systemui/infinity/batterybar/BatteryBar.smali
+
+### Signature constructor
+<init>(ILandroid/content/Context;ZZ)V
+
+Urutan parameter:
+- p1: level baterai awal (int).
+- p2: Context.
+- p3: status charging (boolean).
+- p4: orientasi vertical (boolean).
+
+### Inisialisasi field
+- mAttached = false.
+- mBatteryLevel mula-mula 0, kemudian diisi p1.
+- mBatteryCharging mula-mula false, kemudian diisi p3.
+- shouldAnimateCharging = true.
+- isAnimating = false.
+- vertical mula-mula false, kemudian diisi p4.
+- Membuat BatteryBar$1 sebagai IntentReceiver.
+
+### Temuan dari bagian onAttachedToWindow yang terlihat
+- mBatteryBarLayout dibuat secara programatis.
+- mBatteryBar dibuat sebagai View di dalam mBatteryBarLayout.
+- mChargerLayout dibuat secara programatis.
+- Ketebalan charger dihitung dari 4dp dikalikan density layar.
+- Dimensi charger menyesuaikan orientasi vertical.
+- mCharger dibuat sebagai View.
+- mChargerLayout mula-mula disetel GONE.
+
+### Kesimpulan
+Constructor menerima level baterai, status charging, dan orientasi dari pemanggil. Constructor tidak membaca status baterai secara langsung.
+
+Komponen progress dan charger dibuat secara programatis ketika View attached.
+
+### Keputusan integrasi
+Pertahankan constructor dan alur inisialisasi BatteryBar Infinity X. Komponen iPhone Duo harus menggunakan View terpisah.
+
+### Status
+Audit constructor selesai. Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit BatteryBar$1 untuk memeriksa penanganan BATTERY_CHANGED, SCREEN_OFF, dan SCREEN_ON.
+
