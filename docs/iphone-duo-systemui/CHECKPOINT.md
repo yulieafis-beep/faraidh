@@ -2470,3 +2470,25 @@ Setelah itu siapkan workflow GitHub Actions untuk audit kelas:
 - com.android.internal.widget.NotificationDrawableConsumer
 
 Status: ekstraksi berhasil; unggah dan dekompilasi cloud belum dilakukan.
+
+## Unggah DEX ke Repository Privat — 17 Desember 2026
+
+### Status
+- User melaporkan classes5.dex berhasil diunggah ke repository privat:
+  https://github.com/yulieafis-beep/fw-bungul
+- File berasal dari /system/framework/framework.jar.
+- Ukuran lokal: 9.5 MB.
+- SHA-256 lokal:
+  2165a19776d6187ce7c370c25a3a32e1514302083313ace16595a15356b8fe97
+
+### Keamanan
+- DEX disimpan di repository privat fw-bungul.
+- Tidak diunggah ke repository publik faraidh.
+
+### Langkah berikutnya
+1. Siapkan GitHub Actions workflow di fw-bungul.
+2. Jalankan JADX di cloud untuk mengaudit NotificationIconManager dan NotificationDrawableConsumer.
+3. Periksa hasil dekompilasi sebelum menarik kesimpulan.
+4. Catat hasil audit terverifikasi ke checkpoint induk ini.
+
+Status: unggahan dilaporkan berhasil; workflow cloud belum dibuat atau dijalankan.
