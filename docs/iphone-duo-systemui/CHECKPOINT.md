@@ -3865,3 +3865,28 @@ Ditemukan 17 nama drawable yang dipanggil kelas iPhone Duo:
 ### Langkah berikutnya
 - Inventaris kelas dalam classes.dex untuk mengetahui seluruh komponen iPhone Duo yang benar-benar disertakan.
 
+
+## Inventaris Seluruh Kelas Java iPhone Duo — 17 Desember 2026
+
+### Metode
+- Memeriksa seluruh file Java hasil dekompilasi classes.dex.
+
+### Hasil
+Hanya ditemukan dua kelas:
+1. com/android/systemui/ios/statusbar/IPhoneDuoBatteryView.java
+2. com/android/systemui/ios/statusbar/IPhoneDuoNetworkView.java
+
+### Kesimpulan
+- Battery View dan Network View tersedia dalam DEX sumber.
+- HideLayout dan ShowLayout tidak ditemukan dalam hasil dekompilasi.
+- Controller pengaturan tidak ditemukan dalam hasil dekompilasi.
+- NetworkTrafficSB tidak ditemukan dalam hasil dekompilasi.
+- Implementasi komponen pendukung masih harus dicari pada SystemUI target.
+
+### Status
+- Audit daftar kelas Java selesai.
+- Belum ada modifikasi SystemUI asli.
+
+### Langkah berikutnya
+- Cari definisi dan penggunaan HideLayout, ShowLayout, serta NetworkTrafficSB di hasil dekompilasi SystemUI Project Infinity X.
+
