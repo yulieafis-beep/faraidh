@@ -5553,3 +5553,47 @@ Audit saja. Tidak ada perubahan Smali, XML, resource, atau build.
 ### Langkah berikutnya
 
 Setelah pengguna mengatakan lanjut, telusuri jalur penyediaan/injection HomeStatusBarViewBinderImpl dan referensi implementasinya, tanpa mengasumsikan pemanggilan langsung melalui interface.
+
+## AUDIT UPDATE — CALLER DAN JALUR FIELD HOME BINDER (2026-12-17)
+
+### Temuan terverifikasi
+
+1. Referensi interface ditemukan pada:
+   `smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootFactory.smali`
+
+   Field:
+   `homeStatusBarViewBinder`
+   bertipe `HomeStatusBarViewBinder`.
+
+2. `StatusBarRootFactory$$ExternalSyntheticLambda0.smali` mengambil field `homeStatusBarViewBinder` dan meneruskannya sebagai argumen ke `StatusBarRoot()`.
+
+3. `StatusBarRootKt.smali` menyimpan referensi binder ke field `f$12` milik:
+   `StatusBarRootKt$$ExternalSyntheticLambda3`.
+
+4. Caller konkret ditemukan di:
+   `smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootKt$$ExternalSyntheticLambda3.smali`
+
+   Sekitar baris 441:
+   `check-cast v12, HomeStatusBarViewBinderImpl`
+
+   Sekitar baris 443:
+   `invoke-virtual ... HomeStatusBarViewBinderImpl;->bind(...)`
+
+5. Ini menjelaskan mengapa pencarian exact descriptor:
+   `HomeStatusBarViewBinder;->bind`
+   sebelumnya kosong. Pemanggilan dilakukan melalui tipe konkret `HomeStatusBarViewBinderImpl`.
+
+### Kesimpulan sementara
+
+- Jalur dari field binder di StatusBarRootFactory menuju pemanggilan implementasi bind() sudah terbukti.
+- Sumber injection yang memasok objek konkret HomeStatusBarViewBinderImpl belum ditemukan.
+- `$batteryView` dan tipe View yang diteruskan ke coroutine binder masih belum teridentifikasi.
+- Belum ada bukti bahwa Home menggunakan UnifiedBattery Compose sebagai tampilan baterai utama.
+
+### Status
+
+Audit saja. Tidak ada perubahan Smali, XML, resource, atau build.
+
+### Langkah berikutnya
+
+Telusuri konstruksi dan injection field `homeStatusBarViewBinder` pada StatusBarRootFactory, termasuk provider Dagger yang memasok implementasi konkretnya.
