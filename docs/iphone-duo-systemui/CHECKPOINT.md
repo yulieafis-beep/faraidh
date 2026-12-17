@@ -3007,3 +3007,31 @@ Tipe Icon 1, 3, dan 5 dikecualikan dari mekanisme lazy loading/freeing khusus. T
 ### Langkah berikutnya
 Audit kelanjutan updateIcon(), khususnya penentuan placeholder, ukuran gambar, dan fallback ketika ukuran sumber gagal diperoleh.
 
+
+## Audit lanjutan updateIcon() — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali
+
+### Hasil terverifikasi
+1. Ketika ukuran sumber tersedia, lebar dan tinggi dibandingkan dengan maxWidth dan maxHeight.
+2. Jika kedua dimensi tidak melebihi batas, ukuran sumber dipertahankan.
+3. Jika salah satu dimensi melebihi batas, fungsi menghitung rasio skala lebar dan tinggi.
+4. Rasio terkecil dipilih menggunakan Math.min().
+5. Dimensi baru dihitung dengan mengalikan dimensi sumber menggunakan rasio tersebut.
+6. Jika batas maksimum bernilai tidak positif, faktor untuk batas tersebut menggunakan 1.0.
+7. Ukuran hasil digunakan oleh createPlaceHolder(icon, size).
+8. Jika Pair placeholder tidak tersedia, fungsi menggunakan loadImageSync(icon).
+9. Pada jalur tanpa lazy loading, fungsi juga menggunakan loadImageSync(icon).
+10. Hasil akhir dibungkus dalam BigPictureIconManager$updateIcon$1 sebagai Runnable.
+11. Runnable menyimpan referensi manager dan drawableAndState.
+
+### Kesimpulan
+updateIcon() mempertahankan proporsi gambar ketika melakukan pembatasan ukuran placeholder. Jika placeholder tidak dapat dibuat, pemuatan gambar dilakukan secara langsung melalui loadImageSync().
+
+### Batas audit
+Potongan ini menunjukkan bagian akhir updateIcon(). Penanganan awal dan pemeriksaan sumber ukuran telah dicatat pada audit sebelumnya.
+
+### Langkah berikutnya
+Audit sumber konfigurasi maxWidth dan maxHeight serta bagaimana nilai tersebut ditentukan.
+
