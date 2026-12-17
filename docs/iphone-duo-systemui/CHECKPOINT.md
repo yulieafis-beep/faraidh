@@ -3424,3 +3424,20 @@ Audit classes.dex milik iPhone Duo untuk menemukan kelas, method, controller, da
 - Belum mengubah SystemUI asli.
 - Audit berikutnya adalah decompile `classes.dex` untuk memeriksa implementasi dua kelas utama.
 
+
+## Decompile DEX iPhone Duo A10 — 17 Desember 2026
+
+### Hasil terverifikasi
+- JADX berhasil decompile `SystemUI/classes.dex`.
+- Proses selesai dengan pesan `done`, tanpa error yang terlihat.
+- Dua source Java berhasil ditemukan:
+  - `IPhoneDuoBatteryView.java`
+  - `IPhoneDuoNetworkView.java`
+- Direktori hasil:
+  `~/yuli-bar/framework-audit/iphone-duo-dex/sources/com/android/systemui/ios/statusbar/`
+
+### Status
+- Source kedua kelas tersedia untuk audit.
+- Belum ada perubahan pada SystemUI asli.
+- Audit implementasi akan dimulai dari kelas baterai.
+
