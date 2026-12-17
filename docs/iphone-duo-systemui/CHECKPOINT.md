@@ -6488,3 +6488,23 @@ Audit-only. Tidak ada perubahan Smali, XML, resource, atau APK.
 
 ### Langkah berikutnya
 Ambil sisa kode unrefinedChips, bagian akhir mapper map$1, dan sisa mapper map$3 untuk memastikan aturan penyaringan dan pembagian chip.
+
+## Audit map$3: ekstraksi notificationKey chip terlihat
+
+File:
+`smali_classes2/com/android/systemui/statusbar/chips/ui/viewmodel/OngoingActivityChipsViewModel$special$$inlined$map$3$2.smali`
+
+Temuan:
+- Mengiterasi daftar Active.
+- Memeriksa field isHidden.
+- Hanya Active dengan isHidden == false yang dimasukkan ke daftar hasil.
+- Membuat daftar baru untuk notificationKey.
+- Mengambil notificationKey dari setiap Active yang lolos.
+- notificationKey null dilewati.
+- Daftar notificationKey dikirim melalui FlowCollector.emit().
+
+Kesimpulan:
+Tahap ini menghasilkan daftar notificationKey dari chip Active yang terlihat. Pemanfaatan daftar tersebut pada tahap berikutnya belum terverifikasi.
+
+Status:
+Audit-only. Tidak ada perubahan Smali, XML, resource, atau APK.
