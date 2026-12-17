@@ -2369,3 +2369,53 @@ Audit definisi interface:
 - NotificationIconManager
 - NotificationDrawableConsumer
 
+
+---
+
+## Kendala audit interface framework: JADX dihentikan sistem
+
+Tanggal: 17 Desember 2026
+
+### Perintah yang dijalankan
+
+JADX single-class terhadap:
+- com.android.internal.widget.NotificationIconManager
+- com.android.internal.widget.NotificationDrawableConsumer
+
+Sumber:
+`/system/framework/framework.jar`
+
+### Hasil terverifikasi
+
+- Proses JADX pertama dihentikan dengan pesan `Killed`.
+- Proses JADX kedua menampilkan `INFO - loading ...`, tetapi belum menghasilkan laporan selesai.
+- Perintah listing hasil belum tercapai.
+- Belum ada bukti kedua interface berhasil didecompile.
+
+### Analisis kendala
+
+Kemungkinan penyebab adalah tekanan penggunaan RAM ketika JADX memuat framework.jar yang memiliki lima DEX.
+
+Perangkat memiliki RAM fisik 4 GB dan menjalankan Android 17.
+
+Dugaan penghentian oleh mekanisme Low Memory Killer belum dikonfirmasi melalui log sistem.
+
+JADX tidak memerlukan internet untuk membaca framework lokal. Gangguan VPN atau koneksi yang bersamaan kemungkinan merupakan dampak tekanan sumber daya perangkat, tetapi hubungan sebab-akibat belum dibuktikan.
+
+### Keputusan teknis
+
+- Jangan mengulangi decompile framework.jar menggunakan JADX untuk sementara.
+- Jangan menjalankan dua proses JADX berturut-turut sebelum metode audit diubah.
+- Gunakan pendekatan ekstraksi DEX dan pencarian class secara terarah dengan penggunaan RAM lebih rendah.
+- Prioritaskan kestabilan perangkat dan VPN.
+
+### Status modifikasi
+
+Tidak ada perubahan framework maupun SystemUI.
+Tidak ada perubahan Smali, XML, atau resource.
+Belum ada hook, build, maupun pengujian runtime.
+
+### Target berikutnya
+
+Tentukan metode pemeriksaan definisi interface NotificationIconManager dan NotificationDrawableConsumer tanpa decompile seluruh framework.
+
