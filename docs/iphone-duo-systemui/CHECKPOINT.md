@@ -5332,3 +5332,27 @@ Status audit:
 - Pemetaan tiga Flow telah diverifikasi dari instruksi Smali di sekitar pemanggilan combine.
 - Isi Runnable `HomeStatusBarViewBinderImpl$hide$1.run()` masih perlu diperiksa jika audit callback hide ingin dituntaskan.
 - Belum ada perubahan XML, Smali, resource, atau APK.
+
+### Audit lanjutan: Runnable hide$1
+
+File:
+`SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl$hide$1.smali`
+
+Temuan terverifikasi:
+- Class mengimplementasikan `java.lang.Runnable`.
+- Menyimpan dua field:
+  - `$this_hide`: View target.
+  - `$state`: target visibility integer.
+- `run()` mengambil kedua field dan hanya memanggil:
+  `View.setVisibility($state)`.
+- Tidak ada animasi, perubahan alpha, atau pemanggilan fungsi tambahan dalam Runnable ini.
+- Runnable dipasang sebagai `ViewPropertyAnimator.withEndAction()` pada jalur fade-out di `HomeStatusBarViewBinderImpl.access$adjustVisibility()`.
+
+Kesimpulan akhir mekanisme hide:
+- Animasi fade-out berlangsung 160 ms.
+- Setelah animasi selesai, Runnable menerapkan target visibility (INVISIBLE atau GONE).
+- Jika animasi tidak diperlukan, alpha disetel 0 dan target visibility langsung diterapkan.
+- Audit mekanisme `adjustVisibility()` dan callback hide telah selesai.
+
+Status:
+- Audit saja; tidak ada perubahan XML, Smali, resource, atau APK.
