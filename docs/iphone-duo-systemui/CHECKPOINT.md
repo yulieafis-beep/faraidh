@@ -6531,3 +6531,50 @@ Kuota tiga membatasi jumlah chip Active yang terlihat, bukan selalu jumlah total
 
 Status:
 Audit-only. Tidak ada perubahan Smali, XML, resource, atau APK.
+
+## Audit: sumber AppVisibilityModel dan notification chip
+
+Temuan terverifikasi:
+
+1. Model:
+   smali/com/android/systemui/activity/data/model/AppVisibilityModel.smali
+   - isAppCurrentlyVisible adalah Boolean final.
+   - Constructor (Z, Long) menyimpan p1 langsung ke isAppCurrentlyVisible.
+   - lastAppVisibleTime disimpan dari p2.
+
+2. Repository:
+   smali/com/android/systemui/activity/data/repository/ActivityManagerRepositoryImpl.smali
+   - createAppVisibilityFlow memanggil createIsAppVisibleFlow.
+   - Flow memakai distinctUntilChanged dan runningFold.
+   - Nilai awal AppVisibilityModel adalah false, lastAppVisibleTime null.
+   - createIsAppVisibleFlow memakai conflatedCallbackFlow, distinctUntilChanged, onStart, dan backgroundContext.
+
+3. Callback:
+   ActivityManagerRepositoryImpl$createIsAppVisibleFlow$1$listener$1.smali
+   - Mengimplementasikan ActivityManager.OnUidImportanceListener.
+   - onUidImportance mengabaikan callback jika UID berbeda dari creationUid.
+   - Untuk UID yang sama, importance <= 100 menghasilkan true.
+   - Importance > 100 menghasilkan false.
+   - Boolean dikirim melalui ProducerScope.trySend.
+
+4. Pembentukan model:
+   ActivityManagerRepositoryImpl$createAppVisibilityFlow$1.smali
+   - Boolean Flow menjadi input runningFold.
+   - true menghasilkan AppVisibilityModel(true, currentTimeMillis).
+   - false menghasilkan AppVisibilityModel(false, lastAppVisibleTime sebelumnya).
+
+5. Rantai notification chip:
+   AppVisibilityModel.isAppCurrentlyVisible
+   -> NotificationChipModel.isAppVisible
+   -> PrunedNotificationChipModel.isAppVisible
+   -> OngoingActivityChipModel.Active.isHidden.
+
+6. Pada jalur notification chip yang diperiksa, isAppVisible diteruskan sebagai argumen isHidden tanpa negasi. Dengan demikian importance <= 100 pada UID terkait menghasilkan isHidden=true.
+
+Batas kesimpulan:
+- Temuan ini membuktikan jalur notification chip.
+- Belum membuktikan bahwa seluruh jenis Ongoing Activity menggunakan aturan yang sama.
+- Belum mengaudit registrasi dan pelepasan OnUidImportanceListener.
+- Belum ada perubahan Smali, XML, resource, build, atau runtime test.
+
+Status: audit sumber AppVisibilityModel selesai; lanjutkan audit registrasi listener dan jalur awal pemeriksaan visibility.
