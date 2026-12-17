@@ -3279,3 +3279,46 @@ Tujuannya menghindari dekompilasi seluruh framework dan mengurangi beban Termux.
 ### Langkah berikutnya
 Ekstrak kelas android.graphics.drawable.Icon secara spesifik dan periksa konstanta TYPE_* beserta getType().
 
+
+## Pemetaan final konstanta Icon Android 17 — 17 Desember 2026
+
+### Sumber
+File hasil ekstraksi:
+~/yuli-bar/framework-audit/icon-class/Icon.java
+
+Sumber asli:
+- /system/framework/framework.jar
+- JADX 1.5.7
+- Kelas ditemukan berasal dari classes.dex.
+
+### Bukti deklarasi konstanta
+Icon.java mendeklarasikan:
+- TYPE_BITMAP = 1
+- TYPE_RESOURCE = 2
+- TYPE_DATA = 3
+- TYPE_URI = 4
+- TYPE_ADAPTIVE_BITMAP = 5
+- TYPE_URI_ADAPTIVE_BITMAP = 6
+
+getType() mengembalikan field mType.
+
+getBitmap() menerima tipe 1 dan 5.
+
+### Pemetaan final dengan BigPictureIconManager
+- 1 TYPE_BITMAP -> pswitch_4
+- 2 TYPE_RESOURCE -> pswitch_3
+- 3 TYPE_DATA -> pswitch_2
+- 4 TYPE_URI -> pswitch_1
+- 5 TYPE_ADAPTIVE_BITMAP -> pswitch_0
+- 6 TYPE_URI_ADAPTIVE_BITMAP -> pswitch_1
+
+### Kesimpulan
+Seluruh enam nilai packed-switch BigPictureIconManager berhasil dipetakan ke konstanta resmi Android Icon.
+Pemetaan ini terverifikasi dari kelas Icon hasil ekstraksi framework perangkat, bukan berdasarkan asumsi.
+
+### Status
+Audit pemetaan Icon selesai.
+
+### Langkah berikutnya
+Lanjutkan audit komponen iPhone Duo dan identifikasi implementasi sumber yang perlu dibandingkan dengan SystemUI Project Infinity X.
+
