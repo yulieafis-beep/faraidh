@@ -6174,3 +6174,19 @@ Temuan terverifikasi:
 
 Kesimpulan:
 Pengaturan visibilitas BatteryBarController menggunakan method generik yang mendukung INVISIBLE, GONE, dan animasi alpha. Detail penyelesaian animasi masih perlu diperiksa.
+
+## Audit lengkap access$adjustVisibility() - animasi keluar
+
+File:
+smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl.smali
+
+Temuan terverifikasi:
+- Animasi masuk: alpha menuju 1.0, durasi 320 ms, start delay 50 ms, interpolator ALPHA_IN.
+- Animasi keluar: alpha menuju 0.0, durasi 160 ms, start delay 0 ms, interpolator ALPHA_OUT.
+- Animasi keluar memakai HomeStatusBarViewBinderImpl$hide$1 sebagai withEndAction.
+- hide$1 menerima View dan nilai state visibility.
+- Jika animasi tidak diperlukan atau View sudah tersembunyi, alpha langsung diatur menjadi 0.0.
+- Isi hide$1 belum diperiksa; nilai visibility akhir belum dipastikan.
+
+Kesimpulan:
+BatteryBarController menggunakan mekanisme visibilitas generik Home Status Bar dengan animasi masuk dan keluar. Belum ada bukti bahwa controller memiliki aturan visibilitas khusus di method ini.
