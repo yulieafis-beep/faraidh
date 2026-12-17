@@ -6093,3 +6093,21 @@ Kesimpulan:
 Coroutine `$12` merupakan target audit berikutnya karena menerima batteryView dan BatteryBarController secara bersamaan.
 
 Belum ada perubahan Smali atau resource.
+
+## Audit HomeStatusBarViewBinderImpl $bind$1$1$12
+
+File:
+smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl$bind$1$1$12.smali
+
+Temuan terverifikasi:
+- Field $batteryBar bertipe Infinity BatteryBarController.
+- Field $notificationIconsArea bertipe android.view.View.
+- Field $leftLogo bertipe Infinity LogoImage.
+- Field $viewModel bertipe HomeStatusBarViewModel.
+- Constructor menerima dan menyimpan objek-objek tersebut.
+- invokeSuspend() membuat coroutine lanjutan $bind$1$1$12$1 dan meneruskan batteryBar serta notificationIconsArea.
+- Class ini tidak memiliki field $batteryView.
+- Belum terbukti method BatteryBarController yang dipanggil atau mekanisme tampilan battery bar.
+
+Kesimpulan:
+Jalur BatteryBarController pada Home Status Bar diteruskan ke coroutine $12$1. Audit berikutnya harus memeriksa class tersebut sebelum menarik kesimpulan tentang implementasi battery bar.
