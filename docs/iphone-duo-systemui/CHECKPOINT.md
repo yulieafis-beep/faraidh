@@ -2615,3 +2615,28 @@ updateIcon tidak langsung mengirim Drawable kepada framework. Metode menyiapkan 
 
 ### Langkah berikutnya
 Audit BigPictureIconManager$updateIcon$1.smali untuk mengetahui proses eksekusi Runnable dan jalur pengiriman Drawable melalui drawableConsumer.
+
+## Audit BigPictureIconManager.updateIcon — 17 Desember 2026
+
+### File yang diperiksa
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali
+
+### Hasil terverifikasi
+1. updateIcon(consumer, icon) menyimpan consumer ke field drawableConsumer.
+2. Coroutine lastLoadingJob sebelumnya dibatalkan sebelum pemrosesan ikon baru.
+3. Icon null diarahkan ke jalur pembuatan Runnable dengan drawableAndState yang tersedia.
+4. Ketika viewShown false, metode memeriksa skipLazyLoading(icon).
+5. Ikon dengan tipe 4 dan 6 diproses melalui ContentResolver dan ImageDecoder.decodeHeader untuk membaca ukuran sumber URI.
+6. Ukuran gambar dibandingkan dengan maxWidth dan maxHeight.
+7. Skala gambar dihitung menggunakan nilai minimum dari rasio lebar dan tinggi agar gambar sesuai batas.
+8. createPlaceHolder(icon, size) menghasilkan pasangan placeholder dan state.
+9. Jika hasil placeholder tidak tersedia, metode menggunakan loadImageSync(icon).
+10. Pada akhir metode dibuat objek BigPictureIconManager$updateIcon$1.
+11. Objek Runnable menyimpan referensi manager pada this$0 dan pasangan gambar/state pada $drawableAndState.
+12. Runnable tersebut dikembalikan kepada framework.
+
+### Kesimpulan sementara
+updateIcon tidak langsung mengirim Drawable kepada framework. Metode menyiapkan pasangan gambar/state, membungkusnya dalam Runnable, lalu mengembalikan Runnable tersebut. Perilaku saat Runnable dijalankan belum diaudit.
+
+### Langkah berikutnya
+Audit BigPictureIconManager$updateIcon$1.smali untuk mengetahui proses eksekusi Runnable dan jalur pengiriman Drawable melalui drawableConsumer.
