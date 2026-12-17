@@ -5197,3 +5197,46 @@ Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit resource dan pemetaan nilai mLocation BatteryBarController untuk mengetahui posisi BatteryBar yang didukung Infinity X.
 
+
+## Audit BatteryBarController.addBars() — pemetaan mLocation dan mStyle — 17 Desember 2026
+
+### File
+smali/com/android/systemui/infinity/batterybar/BatteryBarController.smali
+
+### Perilaku mLocation
+- addBars() selalu memanggil removeAllViews() terlebih dahulu.
+- Jika mLocation == 0, method berhenti tanpa membuat BatteryBar.
+- Jika mLocation != 0, konfigurasi ketebalan diterapkan dan proses pembuatan bar dilanjutkan.
+- Belum ditemukan bukti bahwa nilai mLocation memilih posisi fisik tertentu.
+- Jangan menyimpulkan angka lokasi sebagai kiri, kanan, atas, atau bawah.
+
+### Pemetaan mStyle
+- Style 0: membuat satu BatteryBar tanpa rotasi.
+- Style 1: membuat dua BatteryBar.
+  - Orientasi vertikal: bar kedua diputar 180 derajat dan ditambahkan lebih dahulu.
+  - Orientasi horizontal: bar pertama diputar 180 derajat dan ditambahkan lebih dahulu.
+  - Keduanya menggunakan LayoutParams width=-1, height=-1, weight=1.0.
+- Style 2: membuat satu BatteryBar dan memutarnya 180 derajat.
+- Nilai style selain 0, 1, dan 2: tidak membuat BatteryBar.
+
+### Konfigurasi ketebalan
+- configThickness() mengambil density layar.
+- Menghitung ketebalan dengan pembulatan: mThickness * density + 0.5.
+- Orientasi vertikal menerapkan nilai ke width.
+- Orientasi horizontal menerapkan nilai ke height.
+
+### Kesimpulan integrasi
+- mLocation terbukti sebagai pengendali aktif/nonaktif pada controller, bukan pemetaan posisi fisik yang sudah diketahui.
+- mStyle mengendalikan jumlah bar dan rotasinya.
+- Jangan menggunakan mLocation atau mStyle sebagai pengaturan iPhone Duo.
+- Pertahankan seluruh perilaku BatteryBar bawaan Infinity X.
+
+### Status
+Audit addBars() selesai.
+Pemetaan style 0, 1, dan 2 terverifikasi.
+Pemetaan posisi fisik mLocation belum ditemukan.
+Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Lanjutkan audit resource dan pengaturan Infinity X untuk menemukan sumber pilihan BatteryBar, termasuk kemungkinan definisi di Settings APK atau overlay di luar SystemUI.
+
