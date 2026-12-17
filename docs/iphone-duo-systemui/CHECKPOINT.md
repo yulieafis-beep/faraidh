@@ -3710,3 +3710,54 @@ Mulai audit `IPhoneDuoNetworkView.java` dari bagian awal.
 ### Langkah berikutnya
 - Audit struktur resource dan layout iPhone Duo, lalu cocokkan dengan SystemUI Project Infinity X Android 17.
 
+
+## Audit Daftar Drawable yang Dipanggil Java — 17 Desember 2026
+
+### Metode
+- Memindai kedua file Java hasil dekompilasi:
+  - IPhoneDuoBatteryView.java
+  - IPhoneDuoNetworkView.java
+- Mengambil seluruh string dengan pola `ic_*`.
+- Mengurutkan dan menghilangkan duplikasi.
+
+### Hasil
+Ditemukan 17 nama drawable yang dipanggil kelas iPhone Duo:
+
+1. ic_4g_mobiledata
+2. ic_4g_plus_mobiledata
+3. ic_lte_mobiledata
+4. ic_lte_plus_mobiledata
+5. ic_no_internet_available
+6. ic_statusbar_airplane
+7. ic_statusbar_wifi
+8. ic_statusbar_wifi_signal_0
+9. ic_statusbar_wifi_signal_1
+10. ic_statusbar_wifi_signal_2
+11. ic_statusbar_wifi_signal_3
+12. ic_statusbar_wifi_signal_4
+13. ic_wifi_signal_0_no_available
+14. ic_wifi_signal_1_no_available
+15. ic_wifi_signal_2_no_available
+16. ic_wifi_signal_3_no_available
+17. ic_wifi_signal_4_no_available
+18. ic_wifi_signal_no_available
+
+### Catatan pencocokan
+- Inventaris sumber sebelumnya memuat 12 drawable.
+- Lima nama belum ditemukan dalam inventaris:
+  - ic_4g_mobiledata
+  - ic_4g_plus_mobiledata
+  - ic_lte_mobiledata
+  - ic_lte_plus_mobiledata
+  - ic_wifi_signal_no_available
+- Keberadaan kelima resource tersebut di lokasi lain belum diperiksa.
+- Daftar hasil pemindaian menunjukkan 18 nama unik, bukan 17; jumlah dikoreksi berdasarkan daftar aktual.
+
+### Status
+- Belum ada resource yang ditambahkan atau diubah.
+- Belum ada perubahan pada SystemUI asli.
+- Kelengkapan drawable belum dapat dinyatakan terpenuhi.
+
+### Langkah berikutnya
+- Verifikasi langsung seluruh file drawable dalam folder sumber iPhone Duo dan cari lima nama yang belum ditemukan.
+
