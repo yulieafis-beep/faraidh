@@ -2093,3 +2093,62 @@ Telusuri seluruh referensi:
 
 Fokus pada pemanggilan melalui interface dan jalur eksekusi Runnable hasil `BigPictureIconManager.updateIcon()`.
 
+
+---
+
+## Audit NotificationIconManager dan pencarian pemanggil updateIcon
+
+Tanggal: 17 Desember 2026
+
+### File dan direktori yang diperiksa
+
+Seluruh direktori:
+- smali
+- smali_classes2
+- smali_classes3
+
+### Temuan terverifikasi
+
+1. `smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali`
+
+   Class ini secara eksplisit mengimplementasikan:
+   `Lcom/android/internal/widget/NotificationIconManager;`
+
+2. `smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureLayoutInflaterFactory.smali`
+
+   Method instantiate memasang manager ke:
+   `BigPictureNotificationImageView`
+
+   Melalui pemanggilan:
+   `setIconManager(Lcom/android/internal/widget/NotificationIconManager;)V`
+
+3. Pencarian seluruh referensi descriptor `NotificationIconManager;` hanya menemukan:
+   - Pemasangan interface melalui BigPictureLayoutInflaterFactory.
+   - Deklarasi implementasi interface oleh BigPictureIconManager.
+
+4. Pencarian seluruh pemanggilan `updateIcon()` tidak menemukan pemanggil untuk:
+   `BigPictureIconManager.updateIcon(NotificationDrawableConsumer, Icon): Runnable`
+
+   Yang ditemukan hanya deklarasi method tersebut. Hasil lain merupakan method updateIcon/updateIcons milik class berbeda.
+
+### Kesimpulan
+
+- BigPictureIconManager merupakan implementasi interface NotificationIconManager.
+- BigPictureNotificationImageView menerima manager melalui setIconManager().
+- Belum ditemukan pemanggilan updateIcon() di direktori Smali SystemUI.
+- Ada dugaan kuat pemanggilan dilakukan dari implementasi BigPictureNotificationImageView di framework Android.
+- Dugaan tersebut belum terverifikasi dan harus diperiksa pada audit berikutnya.
+
+### Target audit berikutnya
+
+Telusuri lokasi dan implementasi framework:
+- `com.android.internal.widget.BigPictureNotificationImageView`
+- `com.android.internal.widget.NotificationIconManager`
+
+Cari implementasi setIconManager() dan pemanggilan interface updateIcon() untuk membuktikan siapa yang memanggil BigPictureIconManager.updateIcon().
+
+### Status modifikasi
+
+Tidak ada perubahan Smali, XML, resource, atau APK.
+Belum ada hook, build, maupun pengujian runtime.
+
