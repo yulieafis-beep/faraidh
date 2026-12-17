@@ -5849,3 +5849,21 @@ Temuan terverifikasi:
 Catatan:
 - Daftar lengkap argumen constructor StatusBarRootFactory belum diperoleh.
 - Audit tetap read-only.
+
+## Audit — dependency StatusBarRootFactory dan Home binder
+
+Temuan terverifikasi:
+- Cabang :pswitch_5 pada SwitchingProvider membuat StatusBarRootFactory.
+- Provider mengambil HomeStatusBarViewBinder melalui homeStatusBarViewBinderImplProvider.get().
+- Provider juga mengambil HomeStatusBarViewModel factory melalui homeStatusBarViewModelFactoryImplProvider.
+- Dependency lain yang terlihat: NotificationIconContainerStatusBarViewBinder, ConnectedDisplaysStatusBarNotificationIconViewStore.Factory, TintedIconManager.Factory, StatusBarIconController, SystemStatusEventAnimationInteractor, dan DarkIconDispatcher.
+- statusBarRootFactoryProvider disimpan sebagai field pada ReferenceSysUIDisplaySubcomponentImpl.
+- Pencarian constructor StatusBarRootFactory pada path perkiraan gagal; lokasi file class belum dipastikan.
+
+Kesimpulan:
+- HomeStatusBarViewBinder merupakan dependency langsung StatusBarRootFactory melalui Dagger.
+- Belum diketahui detail constructor lengkap dan implementasi internal StatusBarRootFactory.
+
+Langkah berikutnya:
+- Cari file StatusBarRootFactory berdasarkan nama di seluruh direktori smali*.
+- Lanjutkan audit read-only.
