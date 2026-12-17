@@ -2234,3 +2234,44 @@ Belum ada hook, build, maupun pengujian runtime.
 
 Jalankan pemeriksaan single-class JADX terhadap framework.jar untuk menemukan implementasi kedua class target.
 
+
+---
+
+## Decompile BigPictureNotificationImageView
+
+Tanggal: 17 Desember 2026
+
+### Temuan terverifikasi
+
+JADX 1.5.7 dijalankan terhadap:
+`/system/framework/framework.jar`
+
+Target:
+`com.android.internal.widget.BigPictureNotificationImageView`
+
+Hasil disimpan di:
+`~/yuli-bar/framework-audit/BigPictureNotificationImageView.java`
+
+Ukuran file:
+4.7 KB.
+
+JADX melaporkan:
+`finished with errors, count: 1`
+
+### Kesimpulan dan batasan
+
+- File hasil decompile berhasil dibuat.
+- Terdapat satu error selama proses decompile.
+- Isi file belum diperiksa.
+- Belum dapat dipastikan apakah implementasi setIconManager() dan pemanggilan updateIcon() berhasil direkonstruksi dengan lengkap.
+
+### Status modifikasi
+
+Tidak ada perubahan pada SystemUI asli.
+Tidak ada perubahan Smali, XML, atau resource.
+Belum ada hook, build, maupun pengujian runtime.
+
+### Langkah berikutnya
+
+Baca seluruh hasil decompile BigPictureNotificationImageView.java untuk memeriksa implementasi setIconManager() dan pemanggilan updateIcon().
+
