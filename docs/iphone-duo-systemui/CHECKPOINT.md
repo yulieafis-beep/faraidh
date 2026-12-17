@@ -3925,3 +3925,27 @@ Enam file yang muncul berada di:
 ### Langkah berikutnya
 - Lakukan pencarian berdasarkan nama file Smali dan descriptor kelas yang tepat di seluruh direktori hasil dekompilasi.
 
+
+## Verifikasi Descriptor Kelas Pendukung — 17 Desember 2026
+
+### Metode
+- Mencari nama file Smali secara langsung.
+- Mencari deklarasi `.class` dengan descriptor HideLayout, ShowLayout, dan NetworkTrafficSB.
+
+### Hasil
+Kedua pencarian tidak menghasilkan keluaran.
+
+### Kesimpulan
+Dalam direktori Smali SystemUI target yang diperiksa:
+- HideLayout belum ditemukan.
+- ShowLayout belum ditemukan.
+- NetworkTrafficSB belum ditemukan.
+
+Hasil ini memperkuat dugaan bahwa ketiga kelas merupakan dependensi eksternal yang belum tersedia pada ROM target. Pemeriksaan resource dan konfigurasi XML masih diperlukan.
+
+### Status
+- Tidak ada perubahan pada SystemUI asli.
+
+### Langkah berikutnya
+- Periksa apakah resource XML SystemUI target mereferensikan kelas atau komponen tersebut.
+
