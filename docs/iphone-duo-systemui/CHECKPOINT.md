@@ -4094,3 +4094,50 @@ PhoneStatusBarViewController menjadi salah satu kandidat utama untuk audit integ
 ### Status
 Audit struktur kelas selesai.
 
+
+## Audit Implementasi PhoneStatusBarViewController.onViewAttached — 17 Desember 2026
+
+### Metode
+Memeriksa implementasi Smali baris 346–727.
+
+### Temuan terverifikasi
+
+1. Clock
+- Mengambil tiga Clock melalui requireViewById().
+- ID: 0x7f0b0234, 0x7f0b023a, 0x7f0b0240.
+- Menyimpan referensi ke clock, clockCenter, dan clockRight.
+
+2. DarkIconDispatcher
+- Mendaftarkan ketiga Clock menggunakan addDarkReceiver().
+
+3. Kontainer status bar
+- endSideContainer menggunakan ID 0x7f0b0958.
+- startSideContainer menggunakan ID 0x7f0b08cf.
+
+4. Interaksi
+- Memasang hover listener pada endSideContainer.
+- Memasang touch atau mouse listener sesuai konfigurasi.
+- Memanggil updateStartSideContainerHoverListener().
+
+5. Lifecycle dan konfigurasi
+- Menghubungkan StatusBarLongPressGestureDetector.
+- Mendaftarkan ConfigurationController listener.
+- Mengaktifkan ScopedUnfoldTransitionProgressProvider jika tersedia.
+
+6. TunerService
+Mendaftarkan tiga key:
+- system:statusbar_extra_padding_start
+- system:statusbar_extra_padding_top
+- system:statusbar_extra_padding_end
+
+### Analisis
+PhoneStatusBarViewController mengelola Clock, kontainer sisi kiri dan kanan, interaksi pengguna, konfigurasi, dan padding status bar.
+
+Belum ditemukan bukti bahwa controller ini secara langsung mengelola tampilan ikon jaringan atau baterai.
+
+### Keputusan
+Jangan mengubah controller ini dahulu. Perlu memeriksa layout asli dan identitas resource dari kedua kontainer untuk menentukan titik integrasi yang paling aman.
+
+### Status
+Audit selesai. Tidak ada modifikasi SystemUI.
+
