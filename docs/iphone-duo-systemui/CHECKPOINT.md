@@ -2892,3 +2892,25 @@ loadImageSync()
 ### Kesimpulan
 Jalur pemuatan gambar Big Picture sampai penerapan Drawable ke consumer telah terverifikasi. Audit berikutnya dapat beralih ke mekanisme pelepasan gambar atau lifecycle view.
 
+
+## Audit startFreeImageJob$1 — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$startFreeImageJob$1.smali
+
+### Hasil terverifikasi
+1. Coroutine menerima BigPictureIconManager, Icon, dan drawableSize.
+2. Coroutine menunggu selama 0xbb8 milidetik (3 detik) menggunakan DelayKt.delay().
+3. Setelah jeda, coroutine membuat placeholder melalui createPlaceHolder(icon, drawableSize).
+4. Placeholder dikemas sebagai Kotlin Pair.
+5. Coroutine mengambil mainDispatcher.
+6. Coroutine membuat BigPictureIconManager$startFreeImageJob$1$1 dengan membawa manager dan Pair placeholder.
+7. Coroutine kedua dijalankan melalui BuildersKt.withContext() pada mainDispatcher.
+8. Setelah selesai, coroutine mengembalikan Kotlin Unit.
+
+### Kesimpulan sementara
+Ketika view tidak lagi ditampilkan, sistem menunggu 3 detik lalu menyiapkan placeholder pengganti gambar penuh. Belum dapat dipastikan apakah Drawable lama benar-benar dilepas dari memori sebelum coroutine $1$1 diperiksa.
+
+### Langkah berikutnya
+Audit BigPictureIconManager$startFreeImageJob$1$1.smali untuk memeriksa penerapan placeholder dan perubahan DrawableState.
+
