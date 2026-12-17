@@ -4718,3 +4718,31 @@ Audit onDetachedFromWindow() untuk memastikan pembersihan receiver dan listener 
 ### Status
 Audit selesai. Tidak ada perubahan Smali atau XML.
 
+
+## Audit BatteryBar.onDetachedFromWindow() — 17 Desember 2026
+
+### File
+smali/com/android/systemui/infinity/batterybar/BatteryBar.smali
+
+### Urutan lifecycle
+1. Memanggil superclass onDetachedFromWindow().
+2. Memeriksa mAttached.
+3. Jika belum attached, metode langsung return.
+4. Mengubah mAttached menjadi false.
+5. Mengambil TunerServiceImpl melalui Dependency.
+6. Memanggil removeTunable(this).
+7. Mengambil mIntentReceiver.
+8. Memanggil Context.unregisterReceiver().
+
+### Kesimpulan
+BatteryBar melepaskan listener TunerService dan BroadcastReceiver ketika dilepas dari window. Pemeriksaan mAttached mencegah proses cleanup berulang ketika status sudah detached.
+
+### Keputusan integrasi
+Pertahankan mekanisme lifecycle dan cleanup asli Infinity X. Jangan mengganti receiver atau menghilangkan removeTunable/unregisterReceiver.
+
+### Status
+Audit onDetachedFromWindow() selesai. Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit onTuningChanged() untuk mengetahui pemrosesan delapan key pengaturan BatteryBar.
+
