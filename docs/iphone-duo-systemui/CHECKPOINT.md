@@ -4622,3 +4622,49 @@ Audit BatteryBarController$1 selesai. Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit kelas BatteryBar untuk mengetahui mekanisme rendering, pembaruan level, dan animasi charging.
 
+
+## Inventarisasi kelas BatteryBar — 17 Desember 2026
+
+### File
+smali/com/android/systemui/infinity/batterybar/BatteryBar.smali
+
+### Struktur kelas
+- Class: com.android.systemui.infinity.batterybar.BatteryBar
+- Superclass: android.widget.RelativeLayout
+- Implements:
+  - android.graphics.drawable.Animatable
+  - com.android.systemui.tuner.TunerService$Tunable
+
+### Field penting
+- isAnimating, mAttached
+- mBatteryBar, mBatteryBarLayout
+- mCharger, mChargerLayout
+- mBatteryCharging, mBatteryLevel
+- mBatteryLowColor, mChargingColor, mColor
+- mBlendColor, mBlendColorReversed
+- mUseChargingColor, shouldAnimateCharging
+- mLocation, vertical
+- mIntentReceiver
+
+### Metode yang teridentifikasi
+- <clinit>()
+- constructor <init>(ILandroid/content/Context;ZZ)
+- isRunning()
+- onAttachedToWindow()
+- onDetachedFromWindow()
+- onTuningChanged()
+- setProgress$1()
+- start()
+- stop()
+
+### Kesimpulan sementara
+BatteryBar adalah komponen RelativeLayout yang sekaligus mengimplementasikan Animatable dan TunerService.Tunable. Komponen ini memiliki tampilan bar dan charger terpisah serta mendukung pengaturan warna, orientasi, dan animasi.
+
+Inventarisasi nama field dan metode selesai. Implementasi internal belum diaudit.
+
+### Langkah berikutnya
+Periksa onAttachedToWindow() untuk memahami inisialisasi tampilan, registrasi receiver, dan aktivasi animasi.
+
+### Status
+Belum ada perubahan Smali atau XML.
+
