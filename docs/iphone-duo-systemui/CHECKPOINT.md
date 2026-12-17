@@ -5960,3 +5960,26 @@ Kesimpulan:
 
 Langkah berikutnya:
 Audit lanjutan Lambda3 pada bagian pemanggilan HomeStatusBarViewBinderImpl.bind(), khususnya parameter PhoneStatusBarView dan view baterai.
+
+## Audit StatusBarRootKt Lambda3 — Pemanggilan Home Binder
+
+File:
+`smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootKt$$ExternalSyntheticLambda3.smali`
+
+Temuan terverifikasi:
+- `PhoneStatusBarView` diperoleh melalui cast pada sekitar baris 105.
+- Lambda membuat beberapa ComposeView.
+- Pada sekitar baris 443, Lambda3 memanggil:
+  `HomeStatusBarViewBinderImpl.bind(PhoneStatusBarView, HomeStatusBarViewModel, Function1, Function1)`.
+- Argumen callback Function1 digunakan untuk animasi status bar content saat chip masuk dan keluar.
+- Binder menerima PhoneStatusBarView secara langsung.
+- Pencarian battery pada Lambda3 tidak menemukan referensi BatteryBarController atau UnifiedBatteryViewBinder.
+
+Kesimpulan:
+- Jalur Home binder telah terkonfirmasi sampai objek PhoneStatusBarView.
+- Keberadaan ComposeView di Lambda3 belum membuktikan bahwa baterai Home dirender menggunakan Compose.
+- Hubungan BatteryBarController dengan binder perlu diperiksa di implementasi bind().
+- Belum ada perubahan Smali atau resource.
+
+Langkah berikutnya:
+Audit HomeStatusBarViewBinderImpl.bind() dan pemetaan ID view yang digunakannya.
