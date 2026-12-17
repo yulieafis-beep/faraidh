@@ -5356,3 +5356,31 @@ Kesimpulan akhir mekanisme hide:
 
 Status:
 - Audit saja; tidak ada perubahan XML, Smali, resource, atau APK.
+
+## Audit HomeStatusBarViewBinderImpl — hide$1 callback
+
+**Status: AUDIT SELESAI**
+
+File:
+`smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl$hide$1.smali`
+
+Temuan terverifikasi:
+- Class `HomeStatusBarViewBinderImpl$hide$1` mengimplementasikan `Runnable`.
+- Memiliki dua field:
+  - `$this_hide`: View yang akan diubah.
+  - `$state`: target visibility.
+- Method `run()` hanya mengambil View dan nilai state, kemudian memanggil `View.setVisibility(state)`.
+- Tidak ada perubahan alpha, animasi tambahan, atau operasi UI lain di callback tersebut.
+- Callback ini dipasang melalui `ViewPropertyAnimator.withEndAction()` oleh `access$adjustVisibility()`.
+
+Hubungan dengan `access$adjustVisibility()`:
+- Ketika perlu fade-out, alpha dianimasikan menuju 0 selama 160 ms.
+- Setelah animasi selesai, `hide$1.run()` menerapkan target visibility (INVISIBLE atau GONE).
+- Jika animasi tidak diperlukan, alpha diatur ke 0 dan target visibility diterapkan langsung.
+
+Kesimpulan:
+Callback `hide$1` hanya menyelesaikan perubahan visibility setelah fade-out. Mekanisme ini merupakan bagian dari pengaturan visibilitas Home Status Bar dan perlu dipertahankan saat integrasi.
+
+Batas audit:
+Temuan ini hanya menjelaskan callback hide pada binder. Belum ada perubahan Smali, XML, resource, atau runtime.
+
