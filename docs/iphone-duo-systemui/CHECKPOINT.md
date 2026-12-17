@@ -3761,3 +3761,32 @@ Ditemukan 17 nama drawable yang dipanggil kelas iPhone Duo:
 ### Langkah berikutnya
 - Verifikasi langsung seluruh file drawable dalam folder sumber iPhone Duo dan cari lima nama yang belum ditemukan.
 
+
+## Verifikasi Ulang Drawable iPhone Duo — 17 Desember 2026
+
+### Metode
+- Memeriksa seluruh file di `DEEPSEEK_CONTEXT/IPHONE_DUO/SystemUI`.
+- Mencari lima nama resource yang sebelumnya belum ditemukan.
+
+### Hasil terverifikasi
+- Ditemukan 14 file drawable XML.
+- Ditemukan 1 file layout `system_icons.xml`.
+- `ic_wifi_signal_no_available.xml` ternyata tersedia dan sebelumnya terlewat dari inventaris awal.
+- Seluruh kebutuhan drawable Wi-Fi, airplane, dan no-internet telah ditemukan.
+
+### Empat drawable yang belum ditemukan
+1. `ic_4g_mobiledata`
+2. `ic_4g_plus_mobiledata`
+3. `ic_lte_mobiledata`
+4. `ic_lte_plus_mobiledata`
+
+### Status
+- Kebutuhan drawable yang teridentifikasi: 18 nama unik.
+- Drawable yang tersedia: 14.
+- Drawable yang belum ditemukan: 4.
+- Belum ada pembuatan atau perubahan resource.
+- Belum ada perubahan pada SystemUI asli.
+
+### Langkah berikutnya
+- Audit isi `SystemUI/res/layout/system_icons.xml` untuk memahami susunan dan integrasi komponen iPhone Duo.
+
