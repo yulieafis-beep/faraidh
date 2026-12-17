@@ -5240,3 +5240,46 @@ Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Lanjutkan audit resource dan pengaturan Infinity X untuk menemukan sumber pilihan BatteryBar, termasuk kemungkinan definisi di Settings APK atau overlay di luar SystemUI.
 
+
+## Audit BatteryBarController — hubungan dengan VisibilityModel — 17 Desember 2026
+
+### File yang diperiksa
+- smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl.smali
+- smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl$bind$1$1$12.smali
+- smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl$bind$1$1$12$1.smali
+- res/layout/status_bar.xml
+
+### Temuan terverifikasi
+1. HomeStatusBarViewBinderImpl mengambil BatteryBarController melalui requireViewById dengan ID 0x7f0b015e.
+2. Binder memanggil hideInitially(8, batteryBar), sehingga BatteryBarController pada awalnya disembunyikan dengan GONE.
+3. Binder mengambil Flow:
+   HomeStatusBarViewModelImpl.isNotificationIconContainerVisible
+4. Flow dikumpulkan oleh HomeStatusBarViewBinderImpl$bind$1$1$12$1.
+5. Pada setiap emit, collector memanggil:
+   - access$adjustVisibility() untuk notificationIconsArea.
+   - access$adjustVisibility() untuk batteryBar.
+   - access$adjustVisibility() untuk leftLogo.
+6. Dengan demikian, visibilitas BatteryBarController diselaraskan dengan VisibilityModel dari isNotificationIconContainerVisible.
+7. Layout res/layout/status_bar.xml memasang BatteryBarController sebagai child PhoneStatusBarView dengan:
+   - ID battery_bar
+   - width match_parent
+   - height 1.0dp
+
+### Batas kesimpulan
+- Aturan pasti pemetaan VisibilityModel ke visibility View belum diketahui.
+- Belum diketahui kondisi apa yang membuat isNotificationIconContainerVisible bernilai visible atau hidden.
+- Belum boleh menyimpulkan bahwa BatteryBar selalu muncul ketika notifikasi tampil.
+- Perlu audit access$adjustVisibility() dan sumber Flow pada HomeStatusBarViewModelImpl.
+
+### Keputusan integrasi
+- Pertahankan hubungan BatteryBarController dengan binder dan lifecycle aslinya.
+- Jangan memodifikasi visibility atau memutus collector selama porting iPhone Duo.
+- Jangan menggunakan controller BatteryBar sebagai host komponen Duo.
+
+### Langkah audit berikutnya
+Periksa implementasi access$adjustVisibility() dan definisi isNotificationIconContainerVisible untuk memahami aturan visibilitas secara lengkap.
+
+### Status
+Audit hubungan binder dan BatteryBarController selesai.
+Tidak ada perubahan Smali, XML, build, atau runtime test.
+
