@@ -6127,3 +6127,19 @@ Temuan terverifikasi:
 
 Kesimpulan:
 BatteryBarController masuk ke jalur pengaturan visibilitas Home Status Bar melalui access$adjustVisibility(). Implementasi method tersebut dan hierarki kelas BatteryBarController belum diperiksa.
+
+## Audit access$adjustVisibility() - bagian awal
+
+File:
+smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl.smali
+
+Temuan terverifikasi:
+- access$adjustVisibility() menerima HomeStatusBarViewBinderImpl, android.view.View, dan VisibilityModel.
+- Mengambil VisibilityModel.visibility dan shouldAnimateChange.
+- Ketika visibility == 0, animasi View sebelumnya dibatalkan.
+- Jika View belum VISIBLE atau alpha belum mencapai 1.0, View diatur menjadi VISIBLE.
+- Jika shouldAnimateChange false, alpha langsung diatur menjadi 1.0.
+- Output audit belum mencakup keseluruhan method.
+
+Kesimpulan sementara:
+BatteryBarController menggunakan jalur pengaturan visibilitas generik yang juga menerima View lain. Perilaku saat disembunyikan dan animasi belum terverifikasi.
