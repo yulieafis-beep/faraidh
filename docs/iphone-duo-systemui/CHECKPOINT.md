@@ -2845,3 +2845,23 @@ SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/r
 
 ### Langkah berikutnya
 Baca kelanjutan access$loadImage() mulai baris 175 sampai akhir method.
+
+## Audit akhir access$loadImage() — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali
+
+### Hasil terverifikasi
+1. access$loadImage() menjalankan proses pemuatan gambar melalui bgDispatcher menggunakan BuildersKt.withContext().
+2. Hasil proses background di-cast menjadi Kotlin Pair.
+3. Pair diteruskan ke coroutine BigPictureIconManager$loadImage$2.
+4. Coroutine kedua dijalankan melalui mainDispatcher menggunakan BuildersKt.withContext().
+5. Jika coroutine ditangguhkan, method mengembalikan COROUTINE_SUSPENDED.
+6. Jika selesai, method mengembalikan Kotlin Unit.
+7. Isi BigPictureIconManager$loadImage$2 belum diperiksa. Karena itu, tindakan akhir terhadap Drawable dan DrawableState belum disimpulkan.
+
+### Kesimpulan sementara
+Alur pemuatan gambar memisahkan pekerjaan background dan tahap lanjutan pada main dispatcher. Perlu audit coroutine loadImage$2 untuk memastikan tindakan akhir terhadap hasil gambar.
+
+### Langkah berikutnya
+Audit file BigPictureIconManager$loadImage$2.smali.
