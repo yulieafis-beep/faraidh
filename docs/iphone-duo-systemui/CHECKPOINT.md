@@ -4511,3 +4511,33 @@ Audit selesai. Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit onDetachedFromWindow() untuk memeriksa pelepasan receiver dan registrasi TunerService.
 
+
+## Audit BatteryBarController.onDetachedFromWindow() — 17 Desember 2026
+
+### Urutan lifecycle
+1. Memanggil superclass onDetachedFromWindow().
+2. Memeriksa mAttached.
+3. Jika belum attached, langsung return.
+4. Mengatur mAttached = false.
+5. Mengambil TunerServiceImpl melalui Dependency.
+6. Memanggil removeTunable(this).
+7. Mengambil Context.
+8. Memanggil unregisterReceiver(mIntentReceiver).
+
+### Temuan terverifikasi
+Dua registrasi dibersihkan saat view dilepas:
+- TunerService listener.
+- BroadcastReceiver untuk informasi baterai.
+
+### Kesimpulan
+BatteryBarController memiliki mekanisme cleanup lifecycle untuk listener dan receiver baterai.
+
+### Keputusan integrasi
+Pertahankan mekanisme cleanup ini. Hindari modifikasi yang menyebabkan receiver atau listener terdaftar berulang maupun tidak dilepas.
+
+### Status
+Audit selesai. Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit onTuningChanged() untuk memahami reaksi controller terhadap tiga pengaturan status bar battery bar.
+
