@@ -3221,3 +3221,26 @@ Pencarian konstanta TYPE_BITMAP, TYPE_RESOURCE, TYPE_DATA, TYPE_URI, TYPE_ADAPTI
 Jangan menyimpulkan pemetaan nama kategori berdasarkan angka saja.
 Langkah berikutnya adalah mengidentifikasi DEX framework yang memuat android.graphics.drawable.Icon, kemudian mengambil kelas tersebut untuk diperiksa.
 
+
+## Pencarian referensi Icon pada framework.jar — 17 Desember 2026
+
+### Perintah
+Memeriksa setiap classes*.dex di /system/framework/framework.jar dengan pencarian string android/graphics/drawable/Icon.
+
+### Hasil
+Referensi ditemukan pada:
+- classes.dex
+- classes3.dex
+- classes4.dex
+- classes5.dex
+
+Tidak ditemukan pada:
+- classes2.dex
+
+### Kesimpulan
+Pencarian string hanya membuktikan adanya referensi descriptor kelas Icon, bukan deklarasi kelas sebenarnya.
+DEX yang mendefinisikan android.graphics.drawable.Icon belum dipastikan.
+
+### Langkah berikutnya
+Periksa ketersediaan alat dexdump atau baksmali untuk mengidentifikasi deklarasi kelas pada DEX framework.
+
