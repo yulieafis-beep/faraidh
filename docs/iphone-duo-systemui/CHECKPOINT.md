@@ -4007,3 +4007,45 @@ Tidak ada perubahan pada SystemUI.
 ### Langkah berikutnya
 Audit struktur package dan kelas status bar target untuk menentukan titik integrasi yang sesuai sebelum merancang adaptasi komponen iPhone Duo.
 
+
+## Audit PhoneStatusBarView — 17 Desember 2026
+
+### Lokasi
+smali_classes2/com/android/systemui/statusbar/phone/PhoneStatusBarView.smali
+
+### Identitas
+- Class: com.android.systemui.statusbar.phone.PhoneStatusBarView
+- Superclass: android.widget.FrameLayout
+- Implements: com.android.systemui.statusbar.CommandQueue$Callbacks
+
+### Field penting
+- mCommandQueue
+- mDisplayCutout
+- mCutoutSpace
+- mStatusBarPaddingStart
+- mStatusBarPaddingEnd
+- mStatusBarPaddingTop
+- mTouchableRegion
+- mTouchEventHandler
+
+### Metode penting yang ditemukan
+- onFinishInflate()
+- onAttachedToWindow()
+- onDetachedFromWindow()
+- onConfigurationChanged()
+- updateCutoutLocation()
+- updateSafeInsets()
+- updateStatusBarHeight()
+- updateDisplayParameters()
+
+### Analisis
+PhoneStatusBarView merupakan FrameLayout utama untuk area status bar. Struktur field dan metodenya menunjukkan tanggung jawab terhadap lifecycle view, insets, cutout, ukuran, serta interaksi sentuh.
+
+Belum ada bukti dari inventaris ini bahwa kelas tersebut mengelola penggambaran ikon jaringan atau baterai secara langsung.
+
+### Keputusan
+Jangan mengubah PhoneStatusBarView sebelum controller dan hierarki layout diperiksa. Kandidat audit berikutnya adalah PhoneStatusBarViewController.
+
+### Status
+Audit saja. Tidak ada modifikasi SystemUI.
+
