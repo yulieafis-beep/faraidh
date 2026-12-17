@@ -4264,3 +4264,27 @@ Audit selesai. Tidak ada perubahan XML atau Smali.
 ### Langkah berikutnya
 Cari seluruh layout XML yang meng-include system_icons untuk memetakan semua pemakainya.
 
+
+## Audit seluruh pemakai system_icons.xml — 17 Desember 2026
+
+### Perintah
+grep -RInE 'layout="@layout/system_icons"|layout="@[0-9a-fA-F]+/system_icons"|@layout/system_icons' res --include='*.xml'
+
+### Hasil terverifikasi
+Ditemukan tepat dua pemakai:
+1. res/layout/status_bar.xml — status bar utama.
+2. res/layout/keyguard_status_bar.xml — status bar layar kunci.
+
+Tidak ditemukan pemakai lain melalui pencarian XML tersebut.
+
+### Kesimpulan
+system_icons.xml merupakan layout bersama untuk status bar utama dan keyguard.
+
+### Keputusan integrasi
+- Pertahankan kompatibilitas kedua pemakai.
+- Jangan mengganti system_icons.xml secara langsung tanpa mempertimbangkan kedua konteks.
+- Belum ada perubahan XML atau Smali.
+
+### Langkah berikutnya
+Audit status_bar.xml untuk memahami struktur induk dan posisi system_icons dalam status bar utama.
+
