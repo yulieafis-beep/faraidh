@@ -2564,3 +2564,29 @@ public interface NotificationDrawableConsumer {
 
 ### Langkah berikutnya
 Audit lengkap BigPictureNotificationImageView.java untuk memeriksa bagaimana framework memanggil updateIcon, menjalankan Runnable, dan menerima Drawable.
+
+## Audit BigPictureNotificationImageView — 17 Desember 2026
+
+### Hasil terverifikasi
+File:
+~/yuli-bar/framework-audit/cloud-result/BigPictureNotificationImageView.java
+
+1. setIconManager(NotificationIconManager) menyimpan implementasi interface ke mIconManager.
+2. setImageIcon(Icon) memanggil updateIcon(this, icon).run() jika manager tersedia.
+3. setImageIconAsync(Icon) mengembalikan Runnable dari updateIcon(this, icon).
+4. Tanpa manager, framework memakai loadImage(icon) sebagai fallback.
+5. Class mengimplementasikan NotificationDrawableConsumer.
+6. Metode hasil dekompilasi lambda$setImageURIAsync$0 memvalidasi BitmapDrawable lalu meneruskan Drawable ke super.setImageDrawable().
+7. loadImage memakai LocalImageResolver dan icon.loadDrawable() sebagai fallback.
+
+### Kesimpulan
+Framework menyerahkan pengelolaan ikon Big Picture kepada implementasi NotificationIconManager dari SystemUI melalui interface. Framework memberikan objek penerima Drawable dan mengharapkan Runnable sebagai hasil updateIcon.
+
+Catatan: nama metode lambda pada hasil JADX perlu dicocokkan dengan bytecode/interface sebelum modifikasi.
+
+### Status
+Audit framework untuk tiga class target berhasil.
+Belum ada modifikasi SystemUI.
+
+### Langkah berikutnya
+Audit implementasi BigPictureIconManager.smali pada SystemUI, khususnya updateIcon(), untuk memahami pemrosesan Icon dan Runnable serta pemanggilan setImageDrawable.
