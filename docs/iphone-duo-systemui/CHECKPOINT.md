@@ -3179,3 +3179,25 @@ Pemetaan angka ke nama kategori Android belum dikunci dan masih perlu diverifika
 ### Langkah berikutnya
 Audit konstanta Icon pada framework untuk memastikan nama kategori setiap nilai type 1 sampai 6.
 
+
+## Pencarian konstanta Icon — 17 Desember 2026
+
+### Hasil
+Pencarian nama konstanta:
+- TYPE_BITMAP
+- TYPE_RESOURCE
+- TYPE_DATA
+- TYPE_URI
+- TYPE_ADAPTIVE_BITMAP
+- TYPE_URI_ADAPTIVE_BITMAP
+
+pada folder ~/yuli-bar/framework-audit tidak menghasilkan kecocokan.
+
+### Kesimpulan
+Nama konstanta belum ditemukan pada file yang diperiksa.
+Ini bukan bukti bahwa konstanta tidak tersedia di framework.
+Diperlukan pemeriksaan isi direktori dan hasil ekstraksi framework lebih lanjut.
+
+### Langkah berikutnya
+Periksa struktur folder framework-audit untuk menentukan lokasi sumber yang dapat digunakan untuk mengaudit kelas android.graphics.drawable.Icon.
+
