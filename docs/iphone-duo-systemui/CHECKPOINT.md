@@ -2948,3 +2948,37 @@ View disembunyikan
 ### Langkah berikutnya
 Audit mekanisme pembatalan loading job dan perubahan lifecycle pada onViewShown() untuk memastikan tidak terjadi penerapan placeholder atau gambar yang sudah kedaluwarsa.
 
+
+## Audit onViewShown dan pembatalan coroutine — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali
+
+### Hasil onViewShown(boolean)
+1. Jika viewShown sama dengan parameter baru, method langsung kembali.
+2. Jika berubah, field viewShown diperbarui.
+3. Method mengambil displayedState dan lastLoadingJob.
+4. Job sebelumnya dibatalkan melalui JobSupport.cancel().
+5. Jika state PlaceHolder dan view ditampilkan, startLoadingJob$1 dijalankan, kecuali skipLazyLoading(icon) bernilai true.
+6. Jika state FullImage dan view disembunyikan, startFreeImageJob$1 dijalankan, kecuali skipLazyLoading(icon) bernilai true.
+7. Job baru disimpan ke lastLoadingJob.
+8. Jika tidak ada job baru, lastLoadingJob diisi null.
+
+### Hasil tambahan dari updateIcon()
+1. drawableConsumer diperbarui dengan consumer baru.
+2. lastLoadingJob yang lama dibatalkan sebelum Icon baru diproses.
+3. Pembatalan job terjadi baik saat perubahan lifecycle view maupun saat pembaruan Icon.
+
+### Kesimpulan lifecycle
+- View tampil + PlaceHolder: mulai memuat gambar.
+- View tersembunyi + FullImage: tunggu 3 detik lalu ganti dengan placeholder.
+- Perubahan status view: batalkan job sebelumnya.
+- Pembaruan Icon: batalkan job sebelumnya.
+- skipLazyLoading(icon) dapat melewati mekanisme loading dan freeing khusus tersebut.
+
+### Catatan
+Audit ini membuktikan pemanggilan cancel() terhadap job sebelumnya. Belum membuktikan seluruh jalur pembatalan coroutine dan penanganan hasil yang datang terlambat.
+
+### Langkah berikutnya
+Audit skipLazyLoading() secara lengkap untuk memastikan kategori Icon yang dikecualikan dari lazy loading.
+
