@@ -4393,3 +4393,48 @@ Audit deklarasi kelas selesai. Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit metode addBars() untuk mengetahui cara pembuatan dan pengaturan tampilan battery bar.
 
+
+## Audit BatteryBarController.addBars() — 17 Desember 2026
+
+### Lokasi
+smali/com/android/systemui/infinity/batterybar/BatteryBarController.smali
+
+### Temuan terverifikasi
+
+1. addBars() memanggil removeAllViews() terlebih dahulu.
+2. Jika mLocation == 0, metode langsung selesai.
+3. Jika lokasi bukan 0, configThickness() dipanggil.
+4. Membaca SharedPreferences:
+   - File: status_bar
+   - Key: last_battery_level
+   - Default: 50
+5. Nilai disimpan ke mBatteryLevel.
+
+### Pembuatan BatteryBar
+- mStyle == 0: membuat satu BatteryBar.
+- mStyle == 1: membuat dua BatteryBar.
+- mStyle == 2: membuat satu BatteryBar dengan rotasi 180 derajat.
+- Nilai lain: tidak membuat BatteryBar.
+
+Setiap konstruktor BatteryBar menerima:
+- Battery level
+- Context
+- Battery charging state
+- Orientasi vertikal
+
+LayoutParams menggunakan width dan height -1 serta weight 1.0.
+
+Pada style 1, orientasi vertikal menentukan urutan penambahan kedua view dan rotasi salah satunya.
+
+### Kesimpulan
+BatteryBarController membangun BatteryBar secara dinamis berdasarkan mLocation dan mStyle.
+Komponen ini tidak boleh dihapus atau ditimpa saat integrasi iPhone Duo.
+
+Arti seluruh nilai mLocation dan mStyle belum dipastikan.
+
+### Status
+Audit addBars() selesai. Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit configThickness() untuk mengetahui bagaimana ketebalan dan dimensi BatteryBar diatur.
+
