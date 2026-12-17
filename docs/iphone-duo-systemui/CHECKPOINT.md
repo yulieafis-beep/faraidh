@@ -5448,3 +5448,62 @@ Alur Big Picture telah ditelusuri dari factory, manager, coroutine, proses loadi
 Batas audit:
 Mekanisme ini khusus gambar Big Picture notifikasi. Bukan jalur utama ikon baterai atau sinyal status bar. Tidak ada perubahan Smali, XML, resource, atau runtime.
 
+
+## AUDIT UPDATE — HOME STATUS BAR BATTERY VIEWMODEL (2026-12-17)
+
+### Temuan terverifikasi
+
+1. HomeStatusBarViewModelImpl:
+   File:
+   smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/viewmodel/HomeStatusBarViewModelImpl.smali
+
+   - Memiliki field unifiedBatteryViewModel.
+   - Tipe field: SwitchingProvider$29.
+   - Field diisi pada constructor sekitar baris 217.
+   - Ini membuktikan Home Status Bar ViewModel memiliki referensi ke Unified Battery ViewModel.
+
+2. HomeStatusBarViewBinderImpl:
+   File:
+   smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl.smali
+
+   - bind() mengambil BatteryBarController melalui ID 0x7f0b015e.
+   - LogoImage diambil melalui ID 0x7f0b08d8.
+   - Membuat coroutine bind$1 dan menjalankannya melalui repeatWhenAttached.
+
+3. HomeStatusBarViewBinderImpl$bind$1:
+   File:
+   smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl$bind$1.smali
+
+   - Memiliki field synthetic $batteryView bertipe android.view.View.
+   - Memiliki field synthetic $batteryBar bertipe BatteryBarController.
+   - Keduanya diteruskan ke coroutine bind$1$1.
+
+4. Battery blacklist observer:
+   File:
+   smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl$bind$1$1$contentObserver$1.smali
+
+   - Membaca Settings.Secure key icon_blacklist.
+   - Memeriksa slot "battery".
+   - Menghasilkan Boolean berdasarkan apakah slot battery tidak diblokir.
+
+5. UnifiedBatteryViewBinder:
+   - Pencarian seluruh smali menemukan pemanggilan bind() hanya di KeyguardStatusBarViewController.
+   - Keyguard memasang ComposeView ke mSystemIconsContainer.
+   - UnifiedBatteryViewBinder juga memiliki composable dengan SysuiTestTag "battery" dan memeriksa isBatteryPercentSettingEnabled().
+
+### Kesimpulan sementara
+
+Home Status Bar memiliki Unified Battery ViewModel dan menerima batteryView sebagai View. Ini merupakan petunjuk kuat bahwa jalur baterai utama terhubung dengan arsitektur Unified Battery.
+
+Namun, pemanggilan UnifiedBatteryViewBinder.bind() untuk Home Status Bar belum ditemukan. Jangan menyimpulkan mekanisme pemasangan Compose utama sebelum menelusuri constructor, coroutine, dan asal batteryView.
+
+BatteryBarController adalah fitur Battery Bar Infinity X, bukan ikon baterai sistem. Pertahankan fitur tersebut.
+
+### Langkah audit berikutnya
+
+Telusuri:
+- Constructor HomeStatusBarViewModelImpl sekitar baris 180–225.
+- Penggunaan $batteryView pada HomeStatusBarViewBinderImpl$bind$1.
+- Asal View baterai yang diteruskan ke HomeStatusBarViewBinderImpl.bind().
+
+Belum ada perubahan Smali, XML, resource, atau build.
