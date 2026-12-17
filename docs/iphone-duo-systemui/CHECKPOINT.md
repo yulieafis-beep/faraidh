@@ -5159,3 +5159,41 @@ Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit BatteryBarController.onConfigurationChanged() dan Runnable BatteryBarController$2 untuk memahami penyesuaian setelah perubahan konfigurasi.
 
+
+## Audit BatteryBarController configuration dan Runnable $2 — 17 Desember 2026
+
+### File
+- smali/com/android/systemui/infinity/batterybar/BatteryBarController.smali
+- smali/com/android/systemui/infinity/batterybar/BatteryBarController$2.smali
+
+### onConfigurationChanged()
+- Memanggil superclass.
+- Memeriksa mAttached.
+- Jika belum attached, langsung selesai.
+- Jika attached, mengambil Handler dari View.
+- Membuat BatteryBarController$2.
+- Menjadwalkan Runnable melalui postDelayed().
+- Waktu tunda: 500 ms (0x1f4).
+
+### BatteryBarController$2.run()
+- Mengambil controller melalui field this$0.
+- Memanggil BatteryBarController.addBars().
+- Tidak mengubah field baterai atau tuner secara langsung.
+
+### Kesimpulan
+Perubahan konfigurasi memicu pembangunan ulang BatteryBar setelah jeda 500 ms.
+Mekanisme ini mempertahankan penyesuaian tampilan terhadap konfigurasi terbaru.
+
+### Keputusan integrasi
+- Pertahankan onConfigurationChanged().
+- Pertahankan Runnable $2 dan pemanggilan addBars().
+- Jangan menggunakan Runnable ini untuk menginisialisasi iPhone Duo.
+- Komponen iPhone Duo harus mempunyai mekanisme konfigurasi sendiri.
+
+### Status
+Audit onConfigurationChanged() dan Runnable $2 selesai.
+Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit resource dan pemetaan nilai mLocation BatteryBarController untuk mengetahui posisi BatteryBar yang didukung Infinity X.
+
