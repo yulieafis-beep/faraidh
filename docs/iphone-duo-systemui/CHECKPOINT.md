@@ -2738,3 +2738,27 @@ Output metode juga masih terpotong pada bagian penanganan mismatch dimensi.
 
 ### Langkah berikutnya
 Lanjutkan pembacaan loadImageSync() mulai sekitar baris 680 sampai akhir metode, kemudian periksa tabel packed-switch jika diperlukan.
+
+## Penyelesaian audit akhir loadImageSync — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali
+
+### Hasil terverifikasi
+1. Setelah Drawable dimuat, sistem memeriksa apakah displayedState merupakan DrawableState.PlaceHolder.
+2. Ukuran placeholder dibandingkan dengan intrinsic width dan height Drawable.
+3. Jika ukurannya berbeda, sistem mencatat error dengan tag BigPicImageLoader.
+4. Mismatch ukuran tidak menghentikan proses; sistem tetap membuat DrawableState.FullImage.
+5. FullImage menyimpan Icon sumber dan Size berdasarkan ukuran intrinsik Drawable aktual.
+6. Hasil sukses dikembalikan sebagai Kotlin Pair(Drawable, FullImage).
+7. Jalur ketika Drawable tidak tersedia mengembalikan objek v6.
+8. Packed-switch memiliki enam entri untuk tipe 1 sampai 6.
+9. Tipe 4 dan tipe 6 diarahkan ke handler yang sama, yaitu pswitch_1.
+
+### Batas kesimpulan
+- Isi objek v6 belum dipastikan.
+- Arti setiap handler pswitch belum seluruhnya dipetakan.
+- Jangan menyimpulkan jenis Android Icon hanya dari nomor switch.
+
+### Langkah berikutnya
+Audit method onViewShown(boolean), terutama perubahan antara placeholder dan full image ketika tampilan notifikasi muncul atau disembunyikan.
