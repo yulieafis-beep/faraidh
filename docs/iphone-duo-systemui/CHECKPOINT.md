@@ -2982,3 +2982,28 @@ Audit ini membuktikan pemanggilan cancel() terhadap job sebelumnya. Belum membuk
 ### Langkah berikutnya
 Audit skipLazyLoading() secara lengkap untuk memastikan kategori Icon yang dikecualikan dari lazy loading.
 
+
+## Audit skipLazyLoading() — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali
+
+### Hasil terverifikasi
+1. skipLazyLoading() menerima Icon.
+2. Jika Icon null, fungsi mengembalikan false.
+3. Icon.getType() == 1 menghasilkan true.
+4. Icon.getType() == 5 menghasilkan true.
+5. Icon.getType() == 3 menghasilkan true.
+6. Tipe lainnya menghasilkan false.
+7. Nilai true membuat onViewShown() melewati jalur loading/freeing khusus.
+8. updateIcon() juga menggunakan fungsi ini ketika view tidak ditampilkan.
+
+### Catatan
+Angka tipe Icon belum dipetakan ke nama kategori Android. Jangan menyimpulkan nama kategorinya sebelum diverifikasi terhadap API Android yang sesuai.
+
+### Kesimpulan
+Tipe Icon 1, 3, dan 5 dikecualikan dari mekanisme lazy loading/freeing khusus. Tipe lainnya dapat menggunakan mekanisme placeholder dan pemuatan bertahap.
+
+### Langkah berikutnya
+Audit kelanjutan updateIcon(), khususnya penentuan placeholder, ukuran gambar, dan fallback ketika ukuran sumber gagal diperoleh.
+
