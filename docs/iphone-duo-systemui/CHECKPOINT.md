@@ -5635,3 +5635,36 @@ Audit statis saja. Tidak ada perubahan Smali, XML, resource, atau build.
 ### Langkah berikutnya
 
 Periksa generated Dagger component dan provider yang berkaitan dengan `StatusBarRootFactory`, `HomeStatusBarViewBinder`, serta kemungkinan field injection.
+
+## AUDIT UPDATE — PENELUSURAN DYNAMIC DAGGER DIRECTORY (2026-12-17)
+
+### Temuan terverifikasi
+
+1. Pencarian pada:
+   `smali_classes2/com/android/systemui/dagger`
+   gagal karena direktori tersebut tidak ditemukan.
+
+2. Pencarian global terhadap `StatusBarRootFactory` menemukan referensi field pada:
+   `StatusBarRootFactory$$ExternalSyntheticLambda0.smali`.
+
+3. Referensi `homeStatusBarViewBinder` yang ditemukan menggunakan `iget-object`, yaitu membaca field dari objek StatusBarRootFactory.
+
+4. Pencarian global terhadap:
+   `iput-object.*homeStatusBarViewBinder`
+   tidak menemukan assignment field tersebut pada hasil yang dikirim.
+
+### Kesimpulan sementara
+
+- Lokasi direktori Dagger belum dipastikan.
+- Provider atau mekanisme injection HomeStatusBarViewBinderImpl belum ditemukan.
+- Tidak boleh disimpulkan bahwa provider Dagger tidak ada hanya karena direktori pencarian sebelumnya tidak ditemukan.
+- Asal `$batteryView` pada coroutine Home tetap belum teridentifikasi.
+- Belum ada bukti bahwa tampilan baterai Home menggunakan UnifiedBattery Compose.
+
+### Status
+
+Audit statis saja. Tidak ada perubahan Smali, XML, resource, atau build.
+
+### Langkah berikutnya
+
+Identifikasi lokasi sebenarnya file generated Dagger dan SwitchingProvider di seluruh direktori smali_classes, kemudian telusuri provider yang berkaitan dengan StatusBarRootFactory dan HomeStatusBarViewBinderImpl.
