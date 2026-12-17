@@ -2419,3 +2419,30 @@ Belum ada hook, build, maupun pengujian runtime.
 
 Tentukan metode pemeriksaan definisi interface NotificationIconManager dan NotificationDrawableConsumer tanpa decompile seluruh framework.
 
+
+## Rencana Audit Framework via GitHub Actions — 17 Desember 2026
+
+### Konteks
+- Repository checkpoint utama: https://github.com/yulieafis-beep/faraidh
+- Branch: main
+- File checkpoint induk: docs/iphone-duo-systemui/CHECKPOINT.md
+- Repository privat untuk audit framework: https://github.com/yulieafis-beep/fw-bungul
+
+### Alasan
+Proses JADX di Termux mengalami proses terbunuh/stall ketika mendekompilasi interface framework. Untuk menghindari beban RAM perangkat, proses dekompilasi direncanakan dipindahkan ke GitHub Actions.
+
+### Keamanan
+- Jangan unggah framework.jar atau DEX ke repository publik faraidh.
+- Gunakan repository privat fw-bungul untuk berkas framework.
+- Hasil analisis yang relevan dan aman dicatat kembali ke checkpoint publik.
+
+### Rencana langkah berikutnya
+1. Ekstrak classes5.dex dari /system/framework/framework.jar.
+2. Simpan sementara di ~/yuli-bar/framework-audit/classes5.dex.
+3. Unggah classes5.dex ke repository privat fw-bungul.
+4. Jalankan JADX melalui GitHub Actions, bukan di Termux.
+5. Audit NotificationIconManager dan NotificationDrawableConsumer.
+6. Catat hasil terverifikasi ke checkpoint induk.
+
+### Status
+Menunggu hasil ekstraksi classes5.dex. Belum ada dekompilasi cloud yang dijalankan.
