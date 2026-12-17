@@ -2914,3 +2914,37 @@ Ketika view tidak lagi ditampilkan, sistem menunggu 3 detik lalu menyiapkan plac
 ### Langkah berikutnya
 Audit BigPictureIconManager$startFreeImageJob$1$1.smali untuk memeriksa penerapan placeholder dan perubahan DrawableState.
 
+
+## Audit startFreeImageJob$1$1 — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$startFreeImageJob$1$1.smali
+
+### Hasil terverifikasi
+1. Coroutine menerima BigPictureIconManager melalui field this$0.
+2. Pair Drawable dan DrawableState diterima melalui field $drawableAndState.
+3. invokeSuspend() memeriksa hasil coroutine menggunakan ResultKt.throwOnFailure().
+4. Coroutine mengambil manager dan Pair.
+5. Coroutine memanggil access$applyDrawableAndState(manager, pair).
+6. Setelah penerapan berhasil, coroutine mengembalikan Kotlin Unit.
+7. Pair tersebut berasal dari createPlaceHolder() yang dipanggil oleh startFreeImageJob$1.
+
+### Kesimpulan lifecycle gambar
+1. Saat view tidak ditampilkan, startFreeImageJob$1 menunggu 3 detik.
+2. Sistem membuat placeholder dengan ukuran gambar sebelumnya.
+3. Placeholder diterapkan melalui mainDispatcher.
+4. access$applyDrawableAndState() mengganti Drawable pada consumer dan memperbarui displayedState.
+5. Penggantian Drawable telah terbukti, tetapi waktu pelepasan objek bitmap lama oleh garbage collector belum dibuktikan.
+
+### Alur lengkap yang terverifikasi
+View disembunyikan
+-> delay 3 detik
+-> createPlaceHolder()
+-> mainDispatcher
+-> startFreeImageJob$1$1
+-> access$applyDrawableAndState()
+-> consumer menerima placeholder.
+
+### Langkah berikutnya
+Audit mekanisme pembatalan loading job dan perubahan lifecycle pada onViewShown() untuk memastikan tidak terjadi penerapan placeholder atau gambar yang sudah kedaluwarsa.
+
