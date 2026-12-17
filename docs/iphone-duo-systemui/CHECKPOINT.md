@@ -4173,3 +4173,50 @@ Periksa layout asli yang mendefinisikan system_icons sebelum menentukan strategi
 ### Status
 Identifikasi resource selesai. Tidak ada modifikasi SystemUI.
 
+
+## Audit Layout Asli system_icons.xml — 17 Desember 2026
+
+### Lokasi
+res/layout/system_icons.xml
+
+### Struktur terverifikasi
+Root:
+- LinearLayout
+- ID: system_icons
+- gravity: center_vertical
+- width: wrap_content
+- height: wrap_content
+- Padding top/bottom/start/end memakai resource ROM.
+
+Child pertama:
+- StatusIconContainer
+- ID: statusIcons
+- width: 0dp
+- height: wrap_content
+- weight: 1.0
+- paddingEnd: signal_cluster_battery_padding
+
+Child kedua:
+- AlphaOptimizedLinearLayout
+- ID: right_clock_layout
+- berisi Clock dengan ID clock_right
+- Clock visibility: gone
+- ukuran: wrap_content
+
+### Perbandingan dengan referensi iPhone Duo
+Layout referensi menggunakan HideLayout dan ShowLayout, NetworkTrafficSB, IPhoneDuoNetworkView, serta IPhoneDuoBatteryView.
+
+Layout asli ROM tidak memiliki wrapper tersebut pada file yang diperiksa. BatteryMeterView juga tidak ditemukan di system_icons.xml asli.
+
+ROM memiliki right_clock_layout yang tidak tampak pada layout referensi.
+
+### Keputusan
+Jangan mengganti system_icons.xml secara langsung dengan layout referensi.
+Adaptasi harus mempertahankan StatusIconContainer, right_clock_layout, padding, dan perilaku bawaan ROM.
+
+### Status
+Audit layout selesai. Tidak ada modifikasi resource.
+
+### Langkah berikutnya
+Audit keyguard_status_bar.xml untuk memastikan penggunaan system_icons di konteks keyguard tidak terganggu oleh rencana integrasi.
+
