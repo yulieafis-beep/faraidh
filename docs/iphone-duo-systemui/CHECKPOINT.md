@@ -2762,3 +2762,28 @@ SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/r
 
 ### Langkah berikutnya
 Audit method onViewShown(boolean), terutama perubahan antara placeholder dan full image ketika tampilan notifikasi muncul atau disembunyikan.
+
+## Audit onViewShown(boolean) — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali
+
+### Hasil terverifikasi
+1. Method membandingkan parameter visibilitas dengan field viewShown.
+2. Jika nilainya sama, method langsung selesai.
+3. Jika berubah, viewShown diperbarui.
+4. lastLoadingJob yang sebelumnya aktif dibatalkan sebelum menentukan pekerjaan berikutnya.
+5. skipLazyLoading(icon) diperiksa sebelum pemrosesan state.
+6. Jika state PlaceHolder dan tampilan menjadi terlihat, sistem menjalankan coroutine startLoadingJob$1 menggunakan Icon sumber.
+7. Jika state FullImage dan tampilan menjadi tersembunyi, sistem menjalankan coroutine startFreeImageJob$1 menggunakan Icon sumber dan drawableSize.
+8. Job coroutine yang dihasilkan disimpan kembali ke field lastLoadingJob.
+9. Jalur PlaceHolder dan FullImage bergantung pada perubahan visibilitas.
+
+### Batas kesimpulan
+- Isi implementasi startLoadingJob$1 belum diaudit.
+- Isi implementasi startFreeImageJob$1 belum diaudit.
+- Mekanisme pelepasan Drawable secara aktual belum dipastikan.
+- Dampak skipLazyLoading terhadap setiap jenis Icon masih memerlukan audit lanjutan.
+
+### Langkah berikutnya
+Audit class BigPictureIconManager$startLoadingJob$1.smali untuk mengetahui proses pemuatan gambar ketika tampilan notifikasi muncul.
