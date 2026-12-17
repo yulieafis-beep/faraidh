@@ -3145,3 +3145,37 @@ Pemetaan angka ke nama kategori Icon belum ditetapkan pada audit ini. Perlu veri
 ### Langkah berikutnya
 Periksa isi pswitch_4 dan pswitch_3 secara lengkap untuk memastikan jalur pemrosesan tipe 1 dan tipe 2.
 
+
+## Audit detail pswitch_4 dan pswitch_3 — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali
+
+### Hasil terverifikasi
+
+**Icon type 1 -> pswitch_4**
+- Mengambil Bitmap melalui Icon.getBitmap().
+- Membuat BitmapDrawable menggunakan Resources dari Context.
+- Drawable kemudian masuk ke jalur pemrosesan tint dan state yang sama dengan hasil cabang lain.
+
+**Icon type 2 -> pswitch_3**
+- Memanggil ImageLoaderImpl$Companion.access$resolveResourcesForIcon(context, icon).
+- Jika Resources tersedia, mengambil Icon.getResId().
+- Membuat ImageDecoder.Source dari Resources dan resource ID.
+- Memuat Drawable melalui ImageLoaderImpl.loadDrawableSync().
+- Jika Resources tidak tersedia atau hasil pemuatan null, mencoba Icon.loadDrawable(context).
+- Jika fallback gagal, mencatat peringatan melalui Log.w().
+
+**Pemrosesan tint**
+- Jika Drawable tersedia dan Icon.hasTint() bernilai true:
+  - Drawable dimutasi.
+  - TintList diterapkan.
+  - TintBlendMode diterapkan.
+
+### Status pemetaan Icon type
+Seluruh cabang packed-switch 1 sampai 6 telah diperiksa.
+Pemetaan angka ke nama kategori Android belum dikunci dan masih perlu diverifikasi terhadap konstanta framework Icon.
+
+### Langkah berikutnya
+Audit konstanta Icon pada framework untuk memastikan nama kategori setiap nilai type 1 sampai 6.
+
