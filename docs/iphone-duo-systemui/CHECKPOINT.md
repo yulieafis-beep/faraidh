@@ -3833,3 +3833,35 @@ Ditemukan 17 nama drawable yang dipanggil kelas iPhone Duo:
 ### Langkah berikutnya
 - Audit implementasi HideLayout dan ShowLayout serta dependensinya pada DEX sumber iPhone Duo.
 
+
+## Audit Inventaris DEX dan Dependensi Layout — 17 Desember 2026
+
+### Hasil inventaris
+- Hanya ditemukan satu file DEX:
+  `SystemUI/classes.dex`
+- Tidak ditemukan file JAR atau APK tambahan di dalam direktori SystemUI.
+- Struktur resource yang tersedia:
+  - SystemUI/res/drawable
+  - SystemUI/res/layout
+- Tidak ditemukan direktori source atau smali tambahan dalam struktur yang diperiksa.
+
+### Pencarian kelas pendukung
+- Pencarian strings pada classes.dex sebelumnya tidak menemukan:
+  - HideLayout
+  - ShowLayout
+  - iphone_duo_status_bar_icon
+  - SystemSettingSwitchPreference
+- Implementasi HideLayout dan ShowLayout belum tersedia dalam paket sumber yang diperiksa.
+- Belum dapat dipastikan apakah kelas tersebut berasal dari ROM sumber, framework tambahan, atau dependensi eksternal.
+
+### Kesimpulan sementara
+- Paket iPhone Duo yang tersedia belum cukup untuk membuktikan implementasi lengkap layout pergantian tampilan.
+- Jangan menyalin system_icons.xml secara langsung ke SystemUI target.
+- Perlu audit kelas-kelas yang benar-benar terdapat dalam DEX dan pencarian dependensi pada SystemUI target.
+
+### Status
+- Tidak ada perubahan pada APK, DEX, Smali, atau XML asli.
+
+### Langkah berikutnya
+- Inventaris kelas dalam classes.dex untuk mengetahui seluruh komponen iPhone Duo yang benar-benar disertakan.
+
