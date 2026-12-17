@@ -3973,3 +3973,37 @@ Tidak ada perubahan pada APK, Smali, maupun resource SystemUI.
 ### Langkah berikutnya
 Audit pemanggilan dan referensi kelas pendukung di seluruh Smali untuk memastikan tidak ada bentuk dependensi lain yang terlewat.
 
+
+## Audit Referensi Smali Menyeluruh — 17 Desember 2026
+
+### Metode
+Pencarian seluruh direktori smali* terhadap:
+- HideLayout
+- ShowLayout
+- NetworkTrafficSB
+- iphone_duo_status_bar_icon
+
+### Hasil
+Ditemukan beberapa kecocokan pada package:
+com/android/wm/shell/compatui/
+
+Seluruh kecocokan merupakan metode:
+eligibleToShowLayout()Z
+
+Kata ShowLayout hanya merupakan bagian dari nama metode eligibleToShowLayout, bukan descriptor atau referensi kelas ShowLayout.
+
+Tidak ditemukan referensi aktual terhadap:
+- HideLayout
+- ShowLayout
+- NetworkTrafficSB
+- iphone_duo_status_bar_icon
+
+### Kesimpulan
+Audit Smali, deklarasi kelas, dan XML sejauh ini konsisten: ketiga kelas pendukung belum ditemukan pada SystemUI target.
+
+### Status
+Tidak ada perubahan pada SystemUI.
+
+### Langkah berikutnya
+Audit struktur package dan kelas status bar target untuk menentukan titik integrasi yang sesuai sebelum merancang adaptasi komponen iPhone Duo.
+
