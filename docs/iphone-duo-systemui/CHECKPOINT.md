@@ -4668,3 +4668,53 @@ Periksa onAttachedToWindow() untuk memahami inisialisasi tampilan, registrasi re
 ### Status
 Belum ada perubahan Smali atau XML.
 
+
+## Audit BatteryBar.onAttachedToWindow() — 17 Desember 2026
+
+### File
+smali/com/android/systemui/infinity/batterybar/BatteryBar.smali
+
+### Inisialisasi tampilan
+- Membuat mBatteryBarLayout (LinearLayout).
+- Membuat mBatteryBar (View).
+- Membuat mChargerLayout (LinearLayout).
+- Membuat mCharger (View).
+- Charger awalnya disembunyikan (GONE).
+- Ketebalan charger dihitung sekitar 4dp berdasarkan density.
+- Orientasi vertical menentukan dimensi lebar/tinggi charger.
+
+### BroadcastReceiver
+IntentFilter mendaftarkan:
+- android.intent.action.BATTERY_CHANGED
+- android.intent.action.SCREEN_OFF
+- android.intent.action.SCREEN_ON
+
+Receiver didaftarkan melalui Context.registerReceiver() dengan Handler dari View.
+
+### Delapan key TunerService
+1. system:statusbar_battery_bar
+2. system:statusbar_battery_bar_color
+3. system:statusbar_battery_bar_charging_color
+4. system:statusbar_battery_bar_battery_low_color
+5. system:statusbar_battery_bar_animate
+6. system:statusbar_battery_bar_enable_charging_color
+7. system:statusbar_battery_bar_blend_color
+8. system:statusbar_battery_bar_blend_color_reverse
+
+### Kesimpulan
+BatteryBar membuat tampilan bar dan charger secara programatis. Komponen ini mendengarkan perubahan baterai serta status layar, dan mendaftarkan delapan pengaturan TunerService.
+
+BatteryBar memiliki receiver sendiri, terpisah dari BatteryBarController$1. Keduanya mendengarkan BATTERY_CHANGED.
+
+### Keputusan integrasi
+Pertahankan kedua mekanisme Infinity X. Jangan menghapus receiver atau mengambil alih delapan key TunerService.
+
+### Batasan
+Belum diketahui bagaimana receiver memproses ketiga broadcast dan bagaimana animasi dijalankan.
+
+### Langkah berikutnya
+Audit onDetachedFromWindow() untuk memastikan pembersihan receiver dan listener TunerService.
+
+### Status
+Audit selesai. Tidak ada perubahan Smali atau XML.
+
