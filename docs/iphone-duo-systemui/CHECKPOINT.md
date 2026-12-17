@@ -5938,3 +5938,25 @@ Kesimpulan:
 
 Langkah berikutnya:
 Audit field dan method StatusBarRootKt$$ExternalSyntheticLambda5 untuk mengetahui fungsi binder pada jalur tersebut.
+
+## Audit StatusBarRootKt ExternalSyntheticLambda5 — 17 Desember 2026
+
+File:
+`smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootKt$$ExternalSyntheticLambda5.smali`
+
+Temuan terverifikasi:
+- Lambda5 memiliki field dependency f$0 sampai f$19.
+- f$2 bertipe HomeStatusBarViewModelFactory.
+- f$3 bertipe HomeStatusBarViewBinder.
+- Method invoke mengambil kembali dependency dari field tersebut.
+- Pada sekitar baris 163, lambda memanggil kembali StatusBarRootKt.StatusBarRoot(...).
+
+Kesimpulan:
+- Lambda5 meneruskan dependency untuk pemanggilan ulang StatusBarRoot.
+- Tidak ditemukan pemanggilan HomeStatusBarViewBinder.bind() secara langsung.
+- Lambda5 bukan bukti implementasi UI baterai.
+- Jalur binding utama tetap perlu ditelusuri melalui Lambda3.
+- Belum ada perubahan Smali atau resource.
+
+Langkah berikutnya:
+Audit lanjutan Lambda3 pada bagian pemanggilan HomeStatusBarViewBinderImpl.bind(), khususnya parameter PhoneStatusBarView dan view baterai.
