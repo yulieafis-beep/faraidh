@@ -2152,3 +2152,43 @@ Cari implementasi setIconManager() dan pemanggilan interface updateIcon() untuk 
 Tidak ada perubahan Smali, XML, resource, atau APK.
 Belum ada hook, build, maupun pengujian runtime.
 
+
+---
+
+## Audit lokasi framework Android
+
+Tanggal: 17 Desember 2026
+
+### Temuan terverifikasi
+
+Pemeriksaan direktori framework menghasilkan:
+
+- `/system/framework/framework.jar` ditemukan.
+- `/system/framework/framework-graphics.jar` ditemukan.
+- `/system/framework/framework-location.jar` ditemukan.
+- `/system/framework/framework-ondeviceintelligence-platform.jar` ditemukan.
+- `/system_ext/framework/com.qti.dpmframework.jar` ditemukan.
+- Tidak ditemukan framework JAR yang cocok pada `/product/framework`.
+
+Tool yang tersedia:
+- `jadx`: tersedia di Termux.
+- `baksmali`: tidak ditemukan melalui PATH.
+- `dexdump`: tidak ditemukan melalui PATH.
+
+### Kesimpulan sementara
+
+`/system/framework/framework.jar` menjadi kandidat pertama untuk pemeriksaan implementasi:
+- `com.android.internal.widget.BigPictureNotificationImageView`
+- `com.android.internal.widget.NotificationIconManager`
+
+Keberadaan class di dalam JAR belum diverifikasi.
+
+### Status modifikasi
+
+Tidak ada perubahan Smali, XML, resource, atau APK.
+Belum ada proses decompile, hook, build, maupun pengujian runtime.
+
+### Target berikutnya
+
+Periksa apakah kedua class framework tersebut terdapat di framework.jar dan tentukan lokasi implementasinya.
+
