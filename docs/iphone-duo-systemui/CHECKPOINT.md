@@ -3260,3 +3260,22 @@ Hindari instalasi tool tambahan dan dekompilasi seluruh framework jika pemeriksa
 ### Langkah berikutnya
 Periksa opsi JADX untuk dekompilasi kelas spesifik dan tentukan metode paling ringan untuk memperoleh deklarasi konstanta Icon.
 
+
+## Audit opsi JADX untuk kelas spesifik — 17 Desember 2026
+
+### Versi
+JADX 1.5.7.
+
+### Opsi terverifikasi
+- --single-class: dekompilasi satu kelas.
+- --single-class-output: menentukan lokasi output kelas.
+- -j 1: menggunakan satu thread.
+- -r: melewati dekompilasi resource.
+
+### Keputusan
+Menggunakan JADX single-class untuk memeriksa android.graphics.drawable.Icon dari framework.jar.
+Tujuannya menghindari dekompilasi seluruh framework dan mengurangi beban Termux.
+
+### Langkah berikutnya
+Ekstrak kelas android.graphics.drawable.Icon secara spesifik dan periksa konstanta TYPE_* beserta getType().
+
