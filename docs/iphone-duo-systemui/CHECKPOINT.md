@@ -6223,3 +6223,17 @@ Temuan terverifikasi:
 
 Kesimpulan:
 BatteryBarController, notification area, dan left logo mengikuti satu aliran visibilitas bersama. Sumber Flow belum diketahui dan harus ditelusuri dari coroutine induk $12.
+
+## Audit sumber Flow visibility Home Status Bar
+
+File:
+smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl$bind$1$1$12.smali
+
+Temuan terverifikasi:
+- Coroutine mengambil HomeStatusBarViewModelImpl.isNotificationIconContainerVisible.
+- Field tersebut bertipe kotlinx.coroutines.flow.Flow.
+- Flow dikumpulkan menggunakan collect() dengan callback $bind$1$1$12$1.
+- Callback menerapkan VisibilityModel yang diterima kepada notificationIconsArea, batteryBar, dan leftLogo.
+
+Kesimpulan:
+BatteryBarController, notification icon area, dan left logo mengikuti Flow isNotificationIconContainerVisible yang sama. Belum diketahui bagaimana ViewModel menghasilkan Flow tersebut dan kondisi apa yang mengubah nilainya.
