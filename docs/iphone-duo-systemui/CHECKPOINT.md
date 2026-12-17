@@ -3322,3 +3322,35 @@ Audit pemetaan Icon selesai.
 ### Langkah berikutnya
 Lanjutkan audit komponen iPhone Duo dan identifikasi implementasi sumber yang perlu dibandingkan dengan SystemUI Project Infinity X.
 
+
+## Audit inventaris sumber iPhone Duo A10 — 17 Desember 2026
+
+### Lokasi sumber
+~/yuli-bar/DEEPSEEK_CONTEXT/IPHONE_DUO/
+
+### Hasil inventaris
+- Credits.txt: 132 bytes
+- Guide.xml: 3215 bytes
+- SystemUI/classes.dex: 18760 bytes
+- SystemUI/res/layout/system_icons.xml: 2474 bytes
+- 13 drawable XML:
+  - ic_no_internet_available.xml
+  - ic_statusbar_airplane.xml
+  - ic_statusbar_wifi.xml
+  - ic_statusbar_wifi_signal_0.xml sampai ic_statusbar_wifi_signal_4.xml
+  - ic_wifi_signal_0_no_available.xml sampai ic_wifi_signal_4_no_available.xml
+  - ic_wifi_signal_no_available.xml
+
+### Temuan awal
+Paket yang tersedia memuat komponen visual Wi-Fi, airplane mode, no-internet, satu layout system_icons.xml, dan satu classes.dex.
+
+Belum ditemukan drawable khusus baterai atau sinyal seluler dalam inventaris.
+Hal ini belum membuktikan bahwa implementasi komponen tersebut tidak tersedia di dalam DEX atau sumber lain.
+
+### Keputusan
+Belum melakukan porting atau perubahan pada SystemUI asli.
+Periksa panduan Guide.xml terlebih dahulu untuk memahami instruksi dan ketergantungan implementasi sumber.
+
+### Langkah berikutnya
+Audit isi Guide.xml dan Credits.txt.
+
