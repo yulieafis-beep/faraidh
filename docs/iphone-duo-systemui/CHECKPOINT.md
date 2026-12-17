@@ -4049,3 +4049,48 @@ Jangan mengubah PhoneStatusBarView sebelum controller dan hierarki layout diperi
 ### Status
 Audit saja. Tidak ada modifikasi SystemUI.
 
+
+## Audit PhoneStatusBarViewController — 17 Desember 2026
+
+### Lokasi
+smali_classes2/com/android/systemui/statusbar/phone/PhoneStatusBarViewController.smali
+
+### Identitas
+- Class: com.android.systemui.statusbar.phone.PhoneStatusBarViewController
+- Superclass: com.android.systemui.util.ViewController
+- Implements: com.android.systemui.tuner.TunerService$Tunable
+
+### Field penting
+- centralSurfaces
+- clock
+- clockCenter
+- clockRight
+- darkIconDispatcher
+- startSideContainer
+- endSideContainer
+- resources
+- tunerService
+- statusBarWindowStateController
+- shadeController
+- viewUtil
+
+### Metode penting
+- onInit()
+- onTuningChanged(String, String)
+- onViewAttached()
+- onViewDetached()
+- updateStartSideContainerHoverListener()
+
+### Analisis
+Controller ini memiliki referensi terhadap Clock, kontainer sisi awal dan akhir status bar, DarkIconDispatcher, serta TunerService.
+
+onViewAttached dan onViewDetached merupakan kandidat penting untuk audit lifecycle. onTuningChanged perlu diperiksa untuk memahami mekanisme konfigurasi yang sudah tersedia.
+
+Inventaris nama dan tipe belum cukup untuk menentukan titik pemasangan komponen iPhone Duo. Implementasi metode harus diperiksa sebelum mengambil keputusan.
+
+### Keputusan
+PhoneStatusBarViewController menjadi salah satu kandidat utama untuk audit integrasi berikutnya. Belum ada perubahan Smali atau XML.
+
+### Status
+Audit struktur kelas selesai.
+
