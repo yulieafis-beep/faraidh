@@ -4857,3 +4857,43 @@ Audit setProgress$1() selesai. Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit metode start() dan stop() untuk mengetahui mekanisme animasi charging BatteryBar.
 
+
+## Audit BatteryBar.start() dan stop() — 17 Desember 2026
+
+### File
+smali/com/android/systemui/infinity/batterybar/BatteryBar.smali
+
+### Metode start()
+- Memeriksa shouldAnimateCharging.
+- Jika false, metode langsung berhenti.
+- Menggunakan android.view.animation.TranslateAnimation.
+- Durasi animasi 1000 ms.
+- Repeat count -1 (berulang tanpa batas).
+- Menggunakan AccelerateInterpolator.
+- Animasi diterapkan pada mChargerLayout.
+- Visibilitas mChargerLayout diubah menjadi VISIBLE.
+- isAnimating diatur true.
+- Orientasi vertical true menggunakan pergerakan sumbu Y.
+- Orientasi vertical false menggunakan pergerakan sumbu X.
+
+### Metode stop()
+- Memanggil clearAnimation() pada mChargerLayout.
+- Mengubah visibilitas mChargerLayout menjadi GONE.
+- Mengatur isAnimating menjadi false.
+
+### Temuan tambahan
+- Mekanisme animasi menggunakan TranslateAnimation, bukan Handler atau Runnable.
+- start() tidak memeriksa isAnimating sebelum membuat dan menjalankan animasi baru.
+- stop() menghentikan animasi melalui clearAnimation().
+
+### Kesimpulan integrasi
+Pertahankan animasi charging BatteryBar Infinity X.
+Animasi iPhone Duo harus memakai View dan mekanisme terpisah agar tidak mengambil alih atau mengganggu BatteryBar.
+
+### Status
+Audit start() dan stop() selesai.
+Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit constructor BatteryBar untuk memahami inisialisasi level baterai, orientasi, dan parameter awal View.
+
