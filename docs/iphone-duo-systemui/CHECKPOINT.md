@@ -2192,3 +2192,45 @@ Belum ada proses decompile, hook, build, maupun pengujian runtime.
 
 Periksa apakah kedua class framework tersebut terdapat di framework.jar dan tentukan lokasi implementasinya.
 
+
+---
+
+## Audit struktur DEX dan kemampuan JADX
+
+Tanggal: 17 Desember 2026
+
+### Temuan terverifikasi
+
+File:
+`/system/framework/framework.jar`
+
+Memiliki lima DEX:
+- classes.dex
+- classes2.dex
+- classes3.dex
+- classes4.dex
+- classes5.dex
+
+Tool:
+- JADX 1.5.7 tersedia.
+- Opsi `--single-class` tersedia untuk decompile satu class.
+- Opsi `--single-class-output` tersedia untuk menentukan lokasi output.
+
+### Keputusan teknis
+
+Gunakan kemampuan single-class JADX untuk memeriksa class framework yang relevan tanpa melakukan decompile seluruh framework.
+
+Target:
+- `com.android.internal.widget.BigPictureNotificationImageView`
+- `com.android.internal.widget.NotificationIconManager`
+
+### Status modifikasi
+
+Belum ada proses decompile.
+Tidak ada perubahan Smali, XML, resource, atau APK.
+Belum ada hook, build, maupun pengujian runtime.
+
+### Langkah berikutnya
+
+Jalankan pemeriksaan single-class JADX terhadap framework.jar untuk menemukan implementasi kedua class target.
+
