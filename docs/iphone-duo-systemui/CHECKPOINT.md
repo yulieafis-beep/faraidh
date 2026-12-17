@@ -6445,3 +6445,46 @@ Audit-only. Tidak ada perubahan Smali, XML, resource, atau APK.
 
 ### Langkah berikutnya
 Audit OngoingActivityChipsViewModel, terutama unrefinedChips dan dua mapper yang membaca isHidden.
+
+## Audit OngoingActivityChipsViewModel: penyaringan chip
+
+### 1. unrefinedChips
+File:
+`smali_classes2/com/android/systemui/statusbar/chips/ui/viewmodel/OngoingActivityChipsViewModel$unrefinedChips$2.smali`
+
+Temuan:
+- Callback menerima MultipleOngoingActivityChipsModel dan Boolean.
+- Ketika Boolean false, mengambil daftar active.
+- Mengumpulkan chip dengan isHidden == false.
+- Memeriksa apakah jumlah chip yang lolos minimal dua.
+- Jika minimal dua, pemrosesan lanjutan memeriksa icon dan jenis Content.
+- Output audit belum mencakup keseluruhan kondisi dan hasil pemrosesan.
+
+### 2. Mapper map$1
+File:
+`smali_classes2/com/android/systemui/statusbar/chips/ui/viewmodel/OngoingActivityChipsViewModel$special$$inlined$map$1$2.smali`
+
+Temuan:
+- Membentuk MultipleOngoingActivityChipsModel baru.
+- Menggunakan daftar active, inactive, dan overflow.
+- Pemrosesan Active mempertimbangkan screenRecord, isHidden, dan penghitung v12.
+- Belum cukup bukti untuk menyimpulkan seluruh aturan pembagian daftar.
+
+### 3. Mapper map$3
+File:
+`smali_classes2/com/android/systemui/statusbar/chips/ui/viewmodel/OngoingActivityChipsViewModel$special$$inlined$map$3$2.smali`
+
+Temuan:
+- Menerima List.
+- Mengiterasi elemen Active.
+- Membaca field isHidden.
+- Kondisi penyaringan dan hasil akhirnya belum terlihat lengkap.
+
+### Kesimpulan sementara
+isHidden digunakan pada beberapa tahap pemrosesan Ongoing Activity Chips, bukan hanya pada HomeStatusBarViewModelImpl. Aturan lengkap pembentukan active dan overflow belum selesai diaudit.
+
+### Status
+Audit-only. Tidak ada perubahan Smali, XML, resource, atau APK.
+
+### Langkah berikutnya
+Ambil sisa kode unrefinedChips, bagian akhir mapper map$1, dan sisa mapper map$3 untuk memastikan aturan penyaringan dan pembagian chip.
