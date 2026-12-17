@@ -6143,3 +6143,22 @@ Temuan terverifikasi:
 
 Kesimpulan sementara:
 BatteryBarController menggunakan jalur pengaturan visibilitas generik yang juga menerima View lain. Perilaku saat disembunyikan dan animasi belum terverifikasi.
+
+## Audit access$adjustVisibility() - animasi dan visibilitas
+
+File:
+smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl.smali
+
+Temuan terverifikasi:
+- Saat visibility == 0, animasi sebelumnya dibatalkan.
+- View ditampilkan dengan VISIBLE (0).
+- Jika animasi aktif, alpha dianimasikan menuju 1.0.
+- Durasi animasi masuk 320 ms (0x140).
+- Interpolator ALPHA_IN.
+- Start delay 50 ms (0x32).
+- Saat visibility bukan 0, animasi sebelumnya dibatalkan.
+- Method memeriksa kondisi INVISIBLE (4) dan GONE (8).
+- Bagian akhir cabang penyembunyian belum diperoleh.
+
+Kesimpulan:
+BatteryBarController menggunakan pengaturan visibilitas generik Home Status Bar, termasuk animasi masuk. Perilaku akhir saat disembunyikan belum dapat dipastikan.
