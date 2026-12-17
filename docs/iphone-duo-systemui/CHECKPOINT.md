@@ -4348,3 +4348,48 @@ Audit selesai. Tidak ada perubahan XML atau Smali.
 ### Langkah berikutnya
 Audit ID dan fungsi komponen BatteryBarController serta hubungan layout dengan controller status bar.
 
+
+## Audit struktur BatteryBarController — 17 Desember 2026
+
+### Lokasi
+smali/com/android/systemui/infinity/batterybar/BatteryBarController.smali
+
+### Deklarasi kelas
+- Class: com.android.systemui.infinity.batterybar.BatteryBarController
+- Superclass: android.widget.LinearLayout
+- Implements: TunerService.Tunable
+
+### Field terverifikasi
+- isVertical:Z
+- mAttached:Z
+- mBatteryCharging:Z
+- mBatteryLevel:I
+- mIntentReceiver
+- mLocation:I
+- mStyle:I
+- mThickness:I
+
+### Metode terverifikasi
+- constructor(Context, AttributeSet)
+- addBars()
+- configThickness()
+- onAttachedToWindow()
+- onConfigurationChanged(Configuration)
+- onDetachedFromWindow()
+- onTuningChanged(String, String)
+
+### Kesimpulan
+BatteryBarController merupakan komponen baterai kustom Infinity X yang terhubung ke TunerService.
+Komponen ini memiliki state baterai, orientasi, lokasi, gaya, dan ketebalan.
+
+Belum disimpulkan mekanisme penggambaran maupun nama preferensinya karena isi metode belum diaudit.
+
+### Keputusan
+Pertahankan BatteryBarController selama proses porting iPhone Duo sampai dependensi dan perilakunya dipahami.
+
+### Status
+Audit deklarasi kelas selesai. Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit metode addBars() untuk mengetahui cara pembuatan dan pengaturan tampilan battery bar.
+
