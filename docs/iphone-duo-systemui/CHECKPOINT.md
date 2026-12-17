@@ -5117,3 +5117,45 @@ Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit BatteryBarController.onAttachedToWindow() untuk memeriksa penentuan orientasi, registrasi receiver, dan pendaftaran TunerService.
 
+
+## Audit BatteryBarController.onAttachedToWindow() — 17 Desember 2026
+
+### File
+smali/com/android/systemui/infinity/batterybar/BatteryBarController.smali
+
+### Lifecycle
+- Memanggil super.onAttachedToWindow().
+- Memeriksa mAttached untuk mencegah registrasi berulang.
+- Jika sudah attached, langsung return.
+- Jika belum, menetapkan mAttached = true.
+
+### Penentuan orientasi
+- Membaca LayoutParams.height.
+- height == -1 (MATCH_PARENT): isVertical = true.
+- Selain itu: isVertical = false.
+
+### Battery receiver
+- Membuat IntentFilter.
+- Mendaftarkan BatteryBarController$1.
+- Action: android.intent.action.BATTERY_CHANGED.
+- Registrasi menggunakan Context.registerReceiver().
+
+### TunerService
+- Mengambil TunerServiceImpl melalui Dependency.
+- Mendaftarkan tiga key:
+  1. system:statusbar_battery_bar
+  2. system:statusbar_battery_bar_style
+  3. system:statusbar_battery_bar_thickness
+- Menggunakan TunerServiceImpl.addTunable().
+
+### Kesimpulan integrasi
+Pertahankan pemeriksaan mAttached, penentuan orientasi, receiver baterai, dan ketiga tuner bawaan Infinity X.
+Lifecycle serta pengaturan iPhone Duo harus independen agar tidak mengganggu BatteryBar.
+
+### Status
+Audit onAttachedToWindow() selesai.
+Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit BatteryBarController.onConfigurationChanged() dan Runnable BatteryBarController$2 untuk memahami penyesuaian setelah perubahan konfigurasi.
+
