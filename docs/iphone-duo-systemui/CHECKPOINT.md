@@ -6006,3 +6006,30 @@ Belum ada perubahan Smali atau resource.
 
 Langkah berikutnya:
 Petakan nama resource dari seluruh ID view yang ditemukan menggunakan res/values/public.xml, lalu cocokkan dengan layout status_bar.xml.
+
+## Audit Pemetaan ID Home Binder melalui public.xml
+
+File:
+`res/values/public.xml`
+
+Pemetaan terverifikasi:
+- `0x7f0b015e` = `battery_bar`
+- `0x7f0b015f` = `battery_composable_view`
+- `0x7f0b0234` = `clock`
+- `0x7f0b023a` = `clock_center`
+- `0x7f0b0240` = `clock_right`
+- `0x7f0b0665` = `network_traffic_holder`
+- `0x7f0b0678` = `notificationIcons`
+- `0x7f0b08cb` = `status_bar_end_side_content`
+- `0x7f0b08d8` = `statusbar_logo`
+
+Kesimpulan:
+Home binder memiliki dua ID baterai berbeda:
+`battery_bar` dan `battery_composable_view`.
+`battery_bar` telah terbukti di-cast menjadi BatteryBarController.
+Penggunaan dan tipe aktual `battery_composable_view` belum dipastikan.
+
+Belum ada perubahan Smali atau resource.
+
+Langkah berikutnya:
+Audit potongan bind() yang mengambil battery_composable_view dan battery_bar untuk memastikan hubungan keduanya.
