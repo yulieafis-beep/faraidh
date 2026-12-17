@@ -5744,3 +5744,23 @@ Audit saja. Tidak ada perubahan Smali, XML, resource, atau build.
 ### Langkah berikutnya
 
 Telusuri Dagger component yang mengisi field `StatusBarRootFactory`, termasuk metode injection dan provider terkait `HomeStatusBarViewBinder`.
+
+## Audit lanjutan — StatusBarRootFactory dan injeksi Home Binder
+
+Temuan terverifikasi:
+- Referensi StatusBarRootFactory ditemukan pada:
+  - MultiDisplayStatusBarInitializerStore.smali
+  - StatusBarInitializerImpl.smali
+  - StatusBarRootFactory$$ExternalSyntheticLambda0.smali
+  - StatusBarRootFactory.smali
+- StatusBarRootFactory memiliki field:
+  homeStatusBarViewBinder bertipe HomeStatusBarViewBinder.
+- StatusBarRootFactory$$ExternalSyntheticLambda0 membaca field tersebut melalui iget-object.
+- StatusBarRootKt$$ExternalSyntheticLambda3 tetap menjadi jalur yang memanggil implementasi HomeStatusBarViewBinderImpl.
+- Pencarian implementasi di luar package binder tidak menemukan bukti konstruksi/injeksi langsung.
+- Pencarian Dagger pada smali_classes2/com/android/systemui/dagger gagal karena direktori tersebut tidak ditemukan. Karena itu, injeksi Dagger belum dapat disimpulkan atau dinyatakan tidak ada.
+- Asal dan tipe konkret $batteryView masih belum diketahui.
+
+Keputusan:
+- Tetap audit-only. Belum mengubah Smali, XML, resource, atau melakukan build.
+- Langkah berikutnya adalah menemukan lokasi aktual DaggerReferenceGlobalRootComponent dan menelusuri konstruksi StatusBarRootFactory serta pengisian field homeStatusBarViewBinder.
