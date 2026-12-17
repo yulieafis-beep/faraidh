@@ -5867,3 +5867,29 @@ Kesimpulan:
 Langkah berikutnya:
 - Cari file StatusBarRootFactory berdasarkan nama di seluruh direktori smali*.
 - Lanjutkan audit read-only.
+
+## Audit StatusBarRootFactory — 17 Desember 2026
+
+File:
+`smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootFactory.smali`
+
+Temuan terverifikasi:
+- Kelas `StatusBarRootFactory` berada di DEX `smali_classes2`, bukan DEX utama `smali`.
+- Field kelas berisi dependency publik, termasuk:
+  - `homeStatusBarViewBinder`
+  - `homeStatusBarViewModelFactory`
+  - `clockViewModelFactory`
+  - `darkIconDispatcher`
+  - `iconController`
+  - `axDynamicBarChipViewModel`
+  - `headlineComposer`
+  - `shadeInteractor`
+  - dependency notification dan status bar lainnya.
+- Pemeriksaan `sed -n '1,100p'` memperlihatkan deklarasi field.
+- Pencarian constructor `<init>` tidak menghasilkan keluaran.
+- Pencarian daftar `.method` juga tidak menghasilkan keluaran.
+- Dengan demikian, belum ditemukan implementasi method atau proses binding di kelas ini.
+- Kesimpulan sementara: kelas ini merupakan wadah dependency yang perlu ditelusuri melalui pemanggil/pengguna field-nya. Belum ada perubahan Smali.
+
+Langkah berikutnya:
+Audit penggunaan field `StatusBarRootFactory` pada `StatusBarRootFactory$$ExternalSyntheticLambda0` dan jalur pembentukan `StatusBarRoot`.
