@@ -5823,3 +5823,15 @@ Temuan:
 Keputusan:
 - Audit tetap read-only.
 - Langkah selanjutnya memeriksa struktur direktori Dagger dan lokasi kelas berdasarkan nama file aktual.
+
+## Audit — lokasi Dagger pada DEX utama
+
+Temuan terverifikasi:
+- Pencarian sebelumnya hanya pada smali_classes2 sehingga melewatkan implementasi Dagger.
+- File DaggerReferenceGlobalRootComponent dan SwitchingProvider ditemukan di direktori ./smali/com/android/systemui/dagger/.
+- Hasil dekompilasi memiliki tiga direktori DEX: smali, smali_classes2, dan smali_classes3.
+- Implementasi ReferenceSysUIComponentImpl yang relevan belum diidentifikasi secara tepat.
+
+Keputusan:
+- Audit selanjutnya harus mencakup seluruh direktori smali*.
+- Audit tetap read-only; belum ada perubahan pada SystemUI.
