@@ -4438,3 +4438,37 @@ Audit addBars() selesai. Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit configThickness() untuk mengetahui bagaimana ketebalan dan dimensi BatteryBar diatur.
 
+
+## Audit BatteryBarController.configThickness() — 17 Desember 2026
+
+### Lokasi
+smali/com/android/systemui/infinity/batterybar/BatteryBarController.smali
+
+### Mekanisme
+1. Mengambil DisplayMetrics dari Resources.
+2. Membaca density perangkat.
+3. Mengambil mThickness.
+4. Menghitung ukuran piksel:
+   px = (mThickness * density) + 0.5
+5. Mengonversi hasil ke integer.
+6. Mengambil LayoutParams milik controller.
+
+### Orientasi
+- isVertical == true: mengatur width.
+- isVertical == false: mengatur height.
+
+### Temuan tambahan
+setLayoutParams() dipanggil dua kali dengan dimensi yang sama, berdasarkan urutan Smali yang diperiksa.
+
+### Kesimpulan
+Ketebalan Battery Bar dikonversi dari satuan berbasis density ke pixel dan diterapkan sesuai orientasi.
+
+### Keputusan
+Pertahankan mekanisme ukuran BatteryBarController saat integrasi iPhone Duo.
+
+### Status
+Audit configThickness() selesai. Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit onAttachedToWindow() untuk mengetahui lifecycle, penerimaan broadcast baterai, dan registrasi TunerService.
+
