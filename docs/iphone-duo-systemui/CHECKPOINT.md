@@ -6190,3 +6190,19 @@ Temuan terverifikasi:
 
 Kesimpulan:
 BatteryBarController menggunakan mekanisme visibilitas generik Home Status Bar dengan animasi masuk dan keluar. Belum ada bukti bahwa controller memiliki aturan visibilitas khusus di method ini.
+
+## Audit HomeStatusBarViewBinderImpl$hide$1
+
+File:
+smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl$hide$1.smali
+
+Temuan terverifikasi:
+- Callback memiliki method run().
+- Mengambil View dari field $this_hide.
+- Mengambil nilai visibility dari field $state.
+- Memanggil View.setVisibility($state).
+- Callback ini digunakan sebagai withEndAction pada animasi keluar access$adjustVisibility().
+
+Kesimpulan:
+Setelah animasi alpha keluar selesai, View menerima nilai visibility dari state yang diberikan. Nilai akhir tidak di-hardcode menjadi INVISIBLE atau GONE dalam callback.
+BatteryBarController menggunakan mekanisme generik ini bersama komponen Home Status Bar lainnya.
