@@ -3117,3 +3117,31 @@ Batas ukuran gambar Big Picture adalah 320dp x 284dp pada resource framework yan
 ### Langkah berikutnya
 Lanjutkan audit jalur image loading dan lifecycle Big Picture sebelum menyusun blueprint kompatibilitas iPhone Duo.
 
+
+## Audit pemetaan Icon.getType() — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali
+
+### Hasil terverifikasi
+Packed-switch dimulai dari nilai 0x1 dengan pemetaan:
+- 1 -> pswitch_4
+- 2 -> pswitch_3
+- 3 -> pswitch_2
+- 4 -> pswitch_1
+- 5 -> pswitch_0
+- 6 -> pswitch_1
+
+Jalur yang terlihat:
+1. Tipe 2 memanggil resolveResourcesForIcon().
+2. Tipe 3 membaca getDataBytes(), getDataOffset(), dan getDataLength(), lalu membuat ImageDecoder.Source.
+3. Tipe 4 dan 6 membuat ImageDecoder.Source dari ContentResolver dan URI.
+4. Tipe 5 membuat BitmapDrawable dari Icon.getBitmap(), kemudian membungkusnya dengan AdaptiveIconDrawable.
+5. Tipe 1 diarahkan ke pswitch_4; isi cabang perlu diperiksa.
+
+### Catatan
+Pemetaan angka ke nama kategori Icon belum ditetapkan pada audit ini. Perlu verifikasi konstanta Android dan pemeriksaan cabang pswitch_4.
+
+### Langkah berikutnya
+Periksa isi pswitch_4 dan pswitch_3 secara lengkap untuk memastikan jalur pemrosesan tipe 1 dan tipe 2.
+
