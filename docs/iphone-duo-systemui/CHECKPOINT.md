@@ -4746,3 +4746,70 @@ Audit onDetachedFromWindow() selesai. Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit onTuningChanged() untuk mengetahui pemrosesan delapan key pengaturan BatteryBar.
 
+
+## Audit BatteryBar.onTuningChanged() — 17 Desember 2026
+
+### File
+smali/com/android/systemui/infinity/batterybar/BatteryBar.smali
+
+### Delapan key dan field
+
+1. system:statusbar_battery_bar_enable_charging_color
+   - Field: mUseChargingColor
+   - Fallback parser: true
+
+2. system:statusbar_battery_bar_color
+   - Field: mColor
+   - Fallback: -0x893edc
+
+3. system:statusbar_battery_bar
+   - Field: mLocation
+   - Fallback: 0
+
+4. system:statusbar_battery_bar_battery_low_color
+   - Field: mBatteryLowColor
+   - Fallback: -0x6ffd8
+
+5. system:statusbar_battery_bar_blend_color
+   - Field: mBlendColor
+   - Fallback parser: true
+
+6. system:statusbar_battery_bar_charging_color
+   - Field: mChargingColor
+   - Fallback: -0x36f1
+
+7. system:statusbar_battery_bar_blend_color_reverse
+   - Field: mBlendColorReversed
+   - Fallback parser: false
+
+8. system:statusbar_battery_bar_animate
+   - Field: shouldAnimateCharging
+   - Fallback parser: true
+
+Catatan: fallback merupakan nilai yang diberikan kepada parser ketika nilai pengaturan tidak tersedia, bukan bukti default global ROM.
+
+### Mekanisme animasi
+
+Setelah pemrosesan key, metode memeriksa:
+- mLocation > 0
+- shouldAnimateCharging == true
+- mBatteryCharging == true
+- mBatteryLevel < 100
+
+Jika seluruh kondisi terpenuhi, memanggil start().
+Jika tidak, memanggil stop().
+
+Setelah itu setProgress$1(mBatteryLevel) selalu dipanggil.
+
+### Kesimpulan
+onTuningChanged() menangani konfigurasi warna, blending, lokasi, charging color, dan animasi. Metode juga mengatur animasi berdasarkan kondisi baterai serta memperbarui progress tampilan.
+
+### Keputusan integrasi
+Pertahankan delapan key dan seluruh alur onTuningChanged(). Jangan mengambil alih pengaturan BatteryBar Infinity X dengan komponen iPhone Duo.
+
+### Status
+Audit onTuningChanged() selesai. Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit setProgress$1() untuk mengetahui mekanisme rendering progress, warna, dan orientasi BatteryBar.
+
