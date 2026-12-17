@@ -4541,3 +4541,47 @@ Audit selesai. Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit onTuningChanged() untuk memahami reaksi controller terhadap tiga pengaturan status bar battery bar.
 
+
+## Audit BatteryBarController.onTuningChanged() — 17 Desember 2026
+
+### Lokasi
+smali/com/android/systemui/infinity/batterybar/BatteryBarController.smali
+
+### Key TunerService dan perilakunya
+
+1. system:statusbar_battery_bar
+   - Mengubah mLocation.
+   - Memanggil addBars().
+
+2. system:statusbar_battery_bar_style
+   - Mengubah mStyle.
+   - Memanggil addBars().
+
+3. system:statusbar_battery_bar_thickness
+   - Mengubah mThickness.
+   - Memanggil configThickness().
+
+### Nilai default ketika p2 null
+- mLocation = 0
+- mStyle = 0
+- mThickness = 2
+
+Nilai tersebut merupakan default yang digunakan metode onTuningChanged(), bukan bukti default keseluruhan konfigurasi ROM.
+
+### Mekanisme dispatch
+Metode menggunakan String.hashCode(), String.equals(), sparse-switch, dan packed-switch untuk menentukan key yang berubah.
+
+### Kesimpulan
+BatteryBarController mengelola lokasi, gaya, dan ketebalan melalui tiga key TunerService yang terpisah.
+
+### Keputusan integrasi
+- Pertahankan ketiga key TunerService.
+- Jangan mengambil alih controller BatteryBarController.
+- Hindari konflik pengaturan antara Battery Bar Infinity X dan komponen baterai iPhone Duo.
+
+### Status
+Audit onTuningChanged() selesai. Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit BatteryBarController$1, yaitu BroadcastReceiver yang menerima BATTERY_CHANGED, untuk mengetahui pembaruan level dan status charging.
+
