@@ -5708,3 +5708,39 @@ Audit saja. Tidak ada perubahan Smali, XML, resource, atau build.
 ### Langkah berikutnya
 
 Telusuri mekanisme injection `StatusBarRootFactory` pada komponen Dagger, khususnya assignment field dan generated members-injection. Setelah itu lanjutkan pelacakan asal `$batteryView` dari layout atau pemanggil binder.
+
+## AUDIT UPDATE — HOME BINDER CONSTRUCTOR DAN FIELD INJECTION (2026-12-17)
+
+### Temuan terverifikasi
+
+1. Pencarian:
+   `HomeStatusBarViewBinderImpl;-><init>`
+   tidak menghasilkan pemanggilan constructor implementasi binder utama.
+
+2. Pencarian referensi `HomeStatusBarViewBinderImpl` yang difilter ke Factory, Provider, SwitchingProvider, new-instance, dan invoke-direct tidak menemukan bukti pembuatan objek binder utama.
+
+3. `StatusBarRootFactory.smali` mendeklarasikan field:
+   `homeStatusBarViewBinder`
+   bertipe `HomeStatusBarViewBinder`.
+
+4. Pencarian seluruh `homeStatusBarViewBinder` menunjukkan:
+   - Deklarasi field di `StatusBarRootFactory.smali`.
+   - Pembacaan field di `StatusBarRootFactory$$ExternalSyntheticLambda0.smali`.
+   - Belum ditemukan assignment field atau sumber injection secara langsung.
+
+5. Pencarian constructor tidak membuktikan bahwa objek binder tidak dibuat. Kemungkinan mekanisme injection atau konstruksi berada di bagian Dagger lain yang belum ditelusuri.
+
+### Kesimpulan sementara
+
+- Jalur pemakaian binder sudah diketahui, tetapi sumber objek konkretnya belum ditemukan.
+- Audit berikutnya perlu menelusuri Dagger component dan mekanisme field injection untuk `StatusBarRootFactory`.
+- Asal dan tipe `$batteryView` masih belum teridentifikasi.
+- Belum ada bukti cukup untuk menyimpulkan Home memakai UnifiedBattery Compose sebagai tampilan baterai utama.
+
+### Status
+
+Audit saja. Tidak ada perubahan Smali, XML, resource, atau build.
+
+### Langkah berikutnya
+
+Telusuri Dagger component yang mengisi field `StatusBarRootFactory`, termasuk metode injection dan provider terkait `HomeStatusBarViewBinder`.
