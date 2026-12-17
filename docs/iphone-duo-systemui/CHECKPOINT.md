@@ -4288,3 +4288,63 @@ system_icons.xml merupakan layout bersama untuk status bar utama dan keyguard.
 ### Langkah berikutnya
 Audit status_bar.xml untuk memahami struktur induk dan posisi system_icons dalam status bar utama.
 
+
+## Audit status_bar.xml — 17 Desember 2026
+
+### Lokasi
+res/layout/status_bar.xml
+
+### Root
+com.android.systemui.statusbar.phone.PhoneStatusBarView
+
+### Struktur terverifikasi
+
+1. notification_lights_out
+2. status_bar_contents
+   - status_bar_start_side_container
+   - status_bar_start_side_content
+   - status_bar_start_side_except_heads_up
+   - operator_name_stub
+   - statusbar_logo (LogoImageView)
+   - clock
+   - start_side_notif_and_chip_container
+   - notification_icon_area
+   - cutout_space_view
+   - status_bar_end_side_container
+   - status_bar_end_side_content
+     - network_traffic_holder
+     - NetworkTraffic
+     - user_switcher_container
+     - include @layout/system_icons
+     - statusbar_logo_right (LogoImageViewRight)
+3. centered_area
+   - clock_center
+4. BatteryBarController
+   - ID battery_bar
+
+### Temuan penting
+- system_icons berada di dalam status_bar_end_side_content.
+- NetworkTraffic berada sebelum system_icons.
+- Layout memiliki komponen kustom Infinity X.
+- Terdapat clock di sisi kiri dan clock_center; layout system_icons sebelumnya juga memiliki clock_right.
+- BatteryBarController berada langsung di root PhoneStatusBarView.
+
+### Keputusan integrasi
+Jangan mengganti seluruh status_bar.xml dengan layout referensi iPhone Duo.
+Pertahankan struktur Infinity X, termasuk:
+- NetworkTraffic
+- LogoImageView dan LogoImageViewRight
+- clock dan clock_center
+- user_switcher_container
+- BatteryBarController
+- notification_icon_area
+- cutout_space_view
+
+Integrasi harus dilakukan dengan mempertimbangkan struktur induk yang sudah ada.
+
+### Status
+Audit selesai. Tidak ada perubahan XML atau Smali.
+
+### Langkah berikutnya
+Audit ID dan fungsi komponen BatteryBarController serta hubungan layout dengan controller status bar.
+
