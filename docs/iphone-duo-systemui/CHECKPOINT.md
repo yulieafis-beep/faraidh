@@ -6237,3 +6237,17 @@ Temuan terverifikasi:
 
 Kesimpulan:
 BatteryBarController, notification icon area, dan left logo mengikuti Flow isNotificationIconContainerVisible yang sama. Belum diketahui bagaimana ViewModel menghasilkan Flow tersebut dan kondisi apa yang mengubah nilainya.
+
+## Audit HomeStatusBarViewModelImpl - sumber visibility
+
+File:
+smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/viewmodel/HomeStatusBarViewModelImpl.smali
+
+Temuan terverifikasi:
+- isNotificationIconContainerVisible bertipe kotlinx.coroutines.flow.Flow.
+- Constructor menerima HomeStatusBarInteractor, HomeStatusBarIconBlockListInteractor, StatusBarVisibilityInteractor, StatusBarNotificationIconsInteractor, dan HeadsUpNotificationInteractor.
+- ViewModel menyimpan unifiedBatteryViewModel melalui provider Dagger.
+- Belum diketahui interactor dan transformasi Flow yang secara langsung membentuk isNotificationIconContainerVisible.
+
+Kesimpulan:
+Sumber visibility harus ditelusuri dari assignment field dan operasi Flow di constructor. Keberadaan unifiedBatteryViewModel belum membuktikan bahwa BatteryBar memakai Compose battery.
