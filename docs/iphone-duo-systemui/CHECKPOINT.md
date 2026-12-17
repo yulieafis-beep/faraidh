@@ -3669,3 +3669,44 @@ Mulai audit `IPhoneDuoNetworkView.java` dari bagian awal.
 ### Langkah berikutnya
 - Audit lanjutan IPhoneDuoNetworkView.java mulai sekitar baris 561.
 
+
+## Audit IPhoneDuoNetworkView — Bagian 3 — 17 Desember 2026
+
+### Ukuran dan tampilan
+- onDraw() menggambar ikon tengah dan indikator bawah.
+- onLayout() memperbarui tint.
+- onMeasure() menetapkan ukuran persegi berdasarkan tinggi yang diterima.
+- Jika tinggi tidak tersedia, ukuran default adalah 24dp.
+
+### Mekanisme Runnable dan polling
+- run() memeriksa apakah animasi tengah, bawah, atau titik masih berjalan.
+- Ketika animasi berjalan, readNetworkState() dipanggil setiap 30 siklus polling.
+- Ketika animasi selesai, readNetworkState() dipanggil setiap siklus.
+- Setiap siklus menaikkan animation step, memanggil invalidate(), dan menjadwalkan callback berikutnya.
+- Selama animasi berlangsung, callback dijadwalkan dengan postDelayed(..., 16L).
+- Setelah animasi selesai, callback dijadwalkan dengan postDelayed(..., 400L).
+- Dengan interval 16ms dan pemeriksaan setiap 30 siklus, pembacaan jaringan selama animasi berlangsung secara nominal sekitar 480ms sekali.
+- Setelah animasi selesai, pembacaan jaringan dilakukan sekitar 400ms sekali.
+- Animasi titik mencapai 38 tick.
+- Animasi ikon tengah dan mode pesawat mencapai 28 tick.
+
+### Kesimpulan audit Network View
+- Kelas menangani pemilihan ikon Wi-Fi, LTE/4G, LTE+/4G+, dan mode pesawat.
+- Kelas membaca level sinyal Wi-Fi dan seluler.
+- Kelas memeriksa kapabilitas internet jaringan aktif.
+- Kelas mendukung tint melalui DarkIconDispatcher.
+- Kelas menggambar indikator empat titik dengan animasi.
+- Kelas mengelola callback melalui onAttachedToWindow() dan onDetachedFromWindow().
+- Audit pembacaan sumber Java IPhoneDuoNetworkView telah selesai.
+
+### Hal yang masih harus diverifikasi sebelum porting
+- Ketersediaan seluruh drawable yang diminta oleh getIdentifier().
+- Kesesuaian API dan permission jaringan pada SystemUI ROM target.
+- Kompatibilitas Settings key dan layanan Android 17.
+- Kesesuaian ukuran, posisi, dan urutan View dengan SystemUI target.
+- Integrasi dengan kelas baterai dan controller pengaturan.
+- Belum ada perubahan pada SystemUI asli.
+
+### Langkah berikutnya
+- Audit struktur resource dan layout iPhone Duo, lalu cocokkan dengan SystemUI Project Infinity X Android 17.
+
