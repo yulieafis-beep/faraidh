@@ -4585,3 +4585,40 @@ Audit onTuningChanged() selesai. Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit BatteryBarController$1, yaitu BroadcastReceiver yang menerima BATTERY_CHANGED, untuk mengetahui pembaruan level dan status charging.
 
+
+## Audit BatteryBarController$1 BroadcastReceiver — 17 Desember 2026
+
+### File
+smali/com/android/systemui/infinity/batterybar/BatteryBarController$1.smali
+
+### Temuan terverifikasi
+
+1. Receiver merupakan subclass Android BroadcastReceiver.
+2. Memproses action android.intent.action.BATTERY_CHANGED.
+3. Membaca Intent extra "level", default 0, lalu menyimpan ke BatteryBarController.mBatteryLevel.
+4. Membaca Intent extra "status", default 0.
+5. mBatteryCharging bernilai true hanya ketika status == 2 (BATTERY_STATUS_CHARGING). Status selain 2, termasuk FULL, menghasilkan false.
+6. Menyimpan level terbaru ke SharedPreferences:
+   - File: status_bar
+   - Key: last_battery_level
+   - Operasi: putInt() lalu commit().
+
+### Batasan yang teramati
+
+Receiver tidak memanggil addBars(), invalidate(), atau metode pembaruan tampilan secara langsung. Receiver hanya memperbarui field controller dan menyimpan level baterai.
+
+Belum dapat disimpulkan bagaimana tampilan BatteryBar diperbarui; kelas BatteryBar perlu diaudit.
+
+### Keputusan integrasi
+
+- Jangan mengambil alih receiver BATTERY_CHANGED milik Infinity X.
+- Jangan menggunakan key last_battery_level sebagai penyimpanan komponen iPhone Duo.
+- Pertahankan mekanisme BatteryBar Infinity X.
+- Audit kelas BatteryBar sebelum menentukan potensi interaksi dengan tampilan baterai Duo.
+
+### Status
+Audit BatteryBarController$1 selesai. Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit kelas BatteryBar untuk mengetahui mekanisme rendering, pembaruan level, dan animasi charging.
+
