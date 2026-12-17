@@ -5983,3 +5983,26 @@ Kesimpulan:
 
 Langkah berikutnya:
 Audit HomeStatusBarViewBinderImpl.bind() dan pemetaan ID view yang digunakannya.
+
+## Audit HomeStatusBarViewBinderImpl.bind()
+
+File:
+`smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl.smali`
+
+Temuan terverifikasi:
+- Method bind() menerima PhoneStatusBarView, HomeStatusBarViewModel, dan dua Function1 callback.
+- ID `0x7f0b015e` dicari dari view dan di-cast menjadi:
+  `com.android.systemui.infinity.batterybar.BatteryBarController`.
+- ID `0x7f0b08d8` dicari dan di-cast menjadi:
+  `com.android.systemui.infinity.logo.LogoImage`.
+- Binder membuat `HomeStatusBarViewBinderImpl$bind$1`.
+- Coroutine dijalankan melalui `RepeatWhenAttachedKt.repeatWhenAttached$default`.
+- ID lain yang digunakan: `0x7f0b08cb`, `0x7f0b0234`, `0x7f0b023a`, `0x7f0b0240`, `0x7f0b0678`, `0x7f0b015f`, `0x7f0b0665`.
+
+Kesimpulan:
+BatteryBarController merupakan komponen battery bar Infinity X yang terhubung langsung ke Home binder. Belum terbukti bahwa komponen tersebut menggantikan ikon baterai sistem Android. Nama ID view lainnya belum dipetakan.
+
+Belum ada perubahan Smali atau resource.
+
+Langkah berikutnya:
+Petakan nama resource dari seluruh ID view yang ditemukan menggunakan res/values/public.xml, lalu cocokkan dengan layout status_bar.xml.
