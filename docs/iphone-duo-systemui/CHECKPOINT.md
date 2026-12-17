@@ -5668,3 +5668,43 @@ Audit statis saja. Tidak ada perubahan Smali, XML, resource, atau build.
 ### Langkah berikutnya
 
 Identifikasi lokasi sebenarnya file generated Dagger dan SwitchingProvider di seluruh direktori smali_classes, kemudian telusuri provider yang berkaitan dengan StatusBarRootFactory dan HomeStatusBarViewBinderImpl.
+
+## AUDIT UPDATE — PENELUSURAN KONSTRUKSI HOME BINDER (2026-12-17)
+
+### Temuan terverifikasi
+
+1. Pencarian langsung:
+   `HomeStatusBarViewBinderImpl;-><init>`
+   pada `smali_classes*` tidak menghasilkan pemanggilan konstruktor implementasi binder.
+
+2. Pencarian referensi `HomeStatusBarViewBinderImpl` yang difilter sebagai Factory/Provider/SwitchingProvider belum menemukan bukti konstruksi instance oleh Dagger. Hasil yang muncul didominasi kelas coroutine dan synthetic lambda milik binder.
+
+3. `StatusBarRootFactory.smali` mendeklarasikan field:
+   `homeStatusBarViewBinder`
+   bertipe `HomeStatusBarViewBinder`.
+
+4. `StatusBarRootFactory$$ExternalSyntheticLambda0.smali` membaca field tersebut melalui `iget-object` untuk diteruskan ke `StatusBarRoot()`.
+
+5. Pencarian seluruh referensi `homeStatusBarViewBinder` belum memperlihatkan instruksi `iput-object` yang mengisi field tersebut. Hasil yang terlihat hanya deklarasi field dan pembacaan field.
+
+6. Pencarian metode konstruktor pada `StatusBarRootFactory.smali` tidak menghasilkan keluaran.
+
+### Kesimpulan sementara
+
+- Jalur pemanggilan `HomeStatusBarViewBinderImpl.bind()` telah terbukti pada audit sebelumnya.
+- Sumber injection atau penyedia instance `HomeStatusBarViewBinderImpl` belum ditemukan.
+- Belum ada bukti bahwa `StatusBarRootFactory` membuat binder melalui konstruktor sendiri.
+- Tipe dan asal `$batteryView` masih belum diketahui.
+- Belum dapat dipastikan apakah baterai utama Home menggunakan UnifiedBattery Compose atau mekanisme View lain.
+
+### Batasan hasil
+
+Pencarian provider/factory menggunakan filter teks luas sehingga kemunculan nama kelas di coroutine atau lambda bukan bukti konstruksi objek. Jangan menganggap hasil tersebut sebagai provider Dagger.
+
+### Status
+
+Audit saja. Tidak ada perubahan Smali, XML, resource, atau build.
+
+### Langkah berikutnya
+
+Telusuri mekanisme injection `StatusBarRootFactory` pada komponen Dagger, khususnya assignment field dan generated members-injection. Setelah itu lanjutkan pelacakan asal `$batteryView` dari layout atau pemanggil binder.
