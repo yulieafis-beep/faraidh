@@ -3890,3 +3890,38 @@ Hanya ditemukan dua kelas:
 ### Langkah berikutnya
 - Cari definisi dan penggunaan HideLayout, ShowLayout, serta NetworkTrafficSB di hasil dekompilasi SystemUI Project Infinity X.
 
+
+## Audit Awal Dependensi pada SystemUI Target — 17 Desember 2026
+
+### Lokasi pemeriksaan
+- Hasil dekompilasi: ~/yuli-bar/SystemUI_decompiled
+- Direktori yang diperiksa: smali* dan res.
+
+### Hasil pencarian awal
+Pola pencarian:
+- HideLayout
+- ShowLayout
+- NetworkTrafficSB
+- iphone_duo_status_bar_icon
+
+Enam file yang muncul berada di:
+`smali_classes3/com/android/wm/shell/compatui/`
+
+### Verifikasi false positive
+- Pemeriksaan baris yang cocok menunjukkan kata ShowLayout hanya muncul sebagai bagian dari nama metode `eligibleToShowLayout()`.
+- Contoh: `eligibleToShowLayout()Z`.
+- Kecocokan tersebut tidak membuktikan adanya kelas ShowLayout iPhone Duo.
+
+### Kesimpulan sementara
+- HideLayout belum ditemukan.
+- ShowLayout belum ditemukan.
+- NetworkTrafficSB belum ditemukan.
+- iphone_duo_status_bar_icon belum ditemukan.
+- Pencarian awal belum cukup untuk menyimpulkan ketiadaan kelas karena pola pencarian dapat menghasilkan false positive.
+
+### Status
+- Tidak ada perubahan Smali, XML, resource, atau APK.
+
+### Langkah berikutnya
+- Lakukan pencarian berdasarkan nama file Smali dan descriptor kelas yang tepat di seluruh direktori hasil dekompilasi.
+
