@@ -6251,3 +6251,48 @@ Temuan terverifikasi:
 
 Kesimpulan:
 Sumber visibility harus ditelusuri dari assignment field dan operasi Flow di constructor. Keberadaan unifiedBatteryViewModel belum membuktikan bahwa BatteryBar memakai Compose battery.
+
+## Audit: Home notification container visibility — input Flow terpetakan
+
+File utama:
+`smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/viewmodel/HomeStatusBarViewModelImpl.smali`
+
+### Pemetaan input Flow
+Pemanggilan:
+`FlowKt.combine(v13, v3, v1, callback)`
+
+Hasil pemetaan register:
+- `v13`: `StatusBarVisibilityInteractor.shouldHomeStatusBarBeVisible`
+- `v3`: Flow `isAnyChipVisible`, dibentuk dari `flowCombine(v5, v7, ...)` dan disimpan ke field `isAnyChipVisible`.
+- `v1`: `HomeStatusBarInteractor.visibilityViaDisableFlags`
+
+Urutan tersebut diteruskan ke callback:
+`HomeStatusBarViewModelImpl$isNotificationIconContainerVisible$1`
+
+### Logika callback terverifikasi
+- Argumen pertama (`p1`): shouldHomeStatusBarBeVisible.
+- Argumen kedua (`p2`): isAnyChipVisible.
+- Argumen ketiga (`p3`): StatusBarDisableFlagsVisibilityModel.
+- Jika p2 true, hasil GONE.
+- Jika p1 false, hasil GONE.
+- Jika areNotificationIconsAllowed false, hasil GONE.
+- Hanya jika p2 false, p1 true, dan areNotificationIconsAllowed true, hasil VISIBLE.
+- Properti animate dari model disable flags diteruskan ke VisibilityModel.
+
+### Dampak ke komponen Home
+Flow `isNotificationIconContainerVisible` yang sama diterapkan oleh binder kepada:
+- notificationIconsArea
+- batteryBar
+- leftLogo
+
+Dengan demikian BatteryBar Home berbagi aturan visibilitas container notifikasi. Visibilitasnya tidak hanya bergantung pada status baterai.
+
+### Status
+- Pemetaan ketiga input Flow: TERKONFIRMASI.
+- Logika callback: TERKONFIRMASI.
+- Hubungan visibility Flow dengan tiga komponen: TERKONFIRMASI.
+- Belum ada perubahan Smali, XML, resource, atau APK.
+- Audit masih berlangsung; belum masuk tahap implementasi.
+
+### Langkah berikutnya
+Audit jalur `isAnyChipVisible` untuk memahami kondisi yang membuat input kedua bernilai true, lalu lanjutkan penelusuran aturan visibility Home sebelum menentukan strategi port iPhone Duo.
