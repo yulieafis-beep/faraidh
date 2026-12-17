@@ -4141,3 +4141,35 @@ Jangan mengubah controller ini dahulu. Perlu memeriksa layout asli dan identitas
 ### Status
 Audit selesai. Tidak ada modifikasi SystemUI.
 
+
+## Identifikasi Resource Kontainer Status Bar — 17 Desember 2026
+
+### Sumber
+res/values/public.xml
+
+### Hasil verifikasi
+ID 0x7f0b08cf:
+- type: id
+- name: status_bar_start_side_content
+
+ID 0x7f0b0958:
+- type: id
+- name: system_icons
+
+### Hubungan dengan controller
+- startSideContainer mengambil status_bar_start_side_content.
+- endSideContainer mengambil system_icons.
+
+### Analisis
+Resource system_icons merupakan kontainer sisi kanan yang diambil PhoneStatusBarViewController.
+
+Nama ini sama dengan ID root yang digunakan dalam layout referensi iPhone Duo.
+
+Hal tersebut menunjukkan adanya kesamaan target kontainer, tetapi belum membuktikan bahwa hierarki dan isi layout kompatibel.
+
+### Keputusan
+Periksa layout asli yang mendefinisikan system_icons sebelum menentukan strategi adaptasi.
+
+### Status
+Identifikasi resource selesai. Tidak ada modifikasi SystemUI.
+
