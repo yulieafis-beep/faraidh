@@ -4813,3 +4813,47 @@ Audit onTuningChanged() selesai. Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit setProgress$1() untuk mengetahui mekanisme rendering progress, warna, dan orientasi BatteryBar.
 
+
+## Audit BatteryBar.setProgress$1() — 17 Desember 2026
+
+### File
+smali/com/android/systemui/infinity/batterybar/BatteryBar.smali
+Metode: setProgress$1(I)V
+
+### Perhitungan progress
+- Vertical: mengubah tinggi mBatteryBarLayout.
+- Horizontal: mengubah lebar mBatteryBarLayout.
+- Rumus: ukuran container x level baterai / 100.
+- Menggunakan pembulatan +0.5 sebelum konversi integer.
+
+### Prioritas warna charging
+Jika mBatteryCharging dan mUseChargingColor sama-sama true, warna menggunakan mChargingColor.
+
+### Mode blending
+Jika mBlendColor true:
+- Interpolasi HSV antara mColor dan mBatteryLowColor.
+- mBlendColorReversed menentukan arah interpolasi hue.
+- Alpha kedua warna ikut diinterpolasi.
+
+### Mode tanpa blending
+Jika mBlendColor false:
+- Level > 20: mColor.
+- Level <= 20: mBatteryLowColor.
+
+### Penerapan warna
+Warna hasil kalkulasi diterapkan ke:
+- mBatteryBar melalui setBackgroundColor().
+- mCharger melalui setBackgroundColor().
+
+### Kesimpulan
+setProgress$1() mengatur ukuran progress sesuai level baterai dan menghitung warna berdasarkan charging, blending, dan ambang baterai rendah.
+
+### Keputusan integrasi
+Pertahankan algoritma progress dan warna BatteryBar Infinity X. Komponen iPhone Duo harus menjadi tampilan terpisah dan tidak mengambil alih mekanisme BatteryBar.
+
+### Status
+Audit setProgress$1() selesai. Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit metode start() dan stop() untuk mengetahui mekanisme animasi charging BatteryBar.
+
