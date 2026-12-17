@@ -3354,3 +3354,43 @@ Periksa panduan Guide.xml terlebih dahulu untuk memahami instruksi dan ketergant
 ### Langkah berikutnya
 Audit isi Guide.xml dan Credits.txt.
 
+
+## Audit Guide dan Credits iPhone Duo A10 — 17 Desember 2026
+
+### Fitur yang disebut dalam Guide.xml
+1. Status bar iPhone Duo
+   Key: iphone_duo_status_bar_icon
+2. Persentase baterai
+   Key: iphone_duo_battery_percent
+3. Rainbow battery
+   Key: iphone_duo_battery_rainbow
+4. Charging animation
+   Key: iphone_duo_charging_anim
+
+Semua switch yang ditampilkan menggunakan defaultValue false.
+
+### Petunjuk integrasi
+Guide meminta controller switch disesuaikan dengan ROM masing-masing.
+
+Guide juga memberikan contoh penempatan:
+com.android.systemui.statusbar.policy.NetworkTrafficSB
+di layout system_icons.xml dengan width wrap_content dan height fill_parent.
+
+### Anomali dokumentasi
+- Dependency charging animation menunjuk switch_status_bar_icon, sedangkan key utama fitur adalah iphone_duo_status_bar_icon.
+- iphone_duo_charging_anim_title muncul dua kali dengan teks berbeda.
+- Referensi iphone_duo_charging_anim_summary digunakan tetapi deklarasinya tidak terlihat pada potongan Guide.
+- NetworkTrafficSB harus diperiksa keberadaan kelas dan dependensinya sebelum integrasi.
+
+### Credits
+- @aavadaakedavra: display reference.
+- @Arsya_SF: smali reference.
+- Gemini AI dan Deepseek AI: smali dan perbaikan.
+
+### Kesimpulan
+Guide mengindikasikan fitur status bar iPhone Duo mencakup baterai, persentase, Rainbow battery, animasi charging, dan indikator jaringan.
+Belum ada fitur yang diintegrasikan ke SystemUI asli.
+
+### Langkah berikutnya
+Audit classes.dex milik iPhone Duo untuk menemukan kelas, method, controller, dan implementasi fitur sebenarnya.
+
