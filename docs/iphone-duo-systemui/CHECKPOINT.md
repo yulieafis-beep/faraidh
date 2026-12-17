@@ -3790,3 +3790,46 @@ Ditemukan 17 nama drawable yang dipanggil kelas iPhone Duo:
 ### Langkah berikutnya
 - Audit isi `SystemUI/res/layout/system_icons.xml` untuk memahami susunan dan integrasi komponen iPhone Duo.
 
+
+## Audit Layout system_icons.xml iPhone Duo — 17 Desember 2026
+
+### Struktur root
+- Root adalah LinearLayout.
+- ID root: system_icons.
+- Gravity: end|center.
+- Width dan height: fill_parent.
+
+### Kelompok tampilan bawaan — HideLayout
+- Class: com.android.systemui.ios.statusbar.utils.HideLayout.
+- Orientation horizontal.
+- Width 0dp dengan weight 1.
+- Key: iphone_duo_status_bar_icon.
+- Berisi StatusIconContainer dengan ID statusIcons.
+- StatusIconContainer menggunakan paddingEnd signal_cluster_battery_padding.
+- Berisi BatteryMeterView dengan ID battery.
+
+### Kelompok tampilan iPhone Duo — ShowLayout
+- Class: com.android.systemui.ios.statusbar.utils.ShowLayout.
+- Orientation horizontal.
+- Width wrap_content.
+- Key: iphone_duo_status_bar_icon.
+- Berisi NetworkTrafficSB.
+- Berisi FrameLayout yang menampung:
+  - IPhoneDuoNetworkView.
+  - IPhoneDuoBatteryView dengan ID battery.
+
+### Temuan dan risiko integrasi
+- HideLayout dan ShowLayout adalah kelas khusus yang implementasinya belum diaudit.
+- Kedua kelompok menggunakan key yang sama untuk mekanisme pergantian tampilan.
+- ID battery muncul pada BatteryMeterView dan IPhoneDuoBatteryView dalam kelompok berbeda.
+- Ketersediaan NetworkTrafficSB pada ROM target belum diverifikasi.
+- Perubahan posisi StatusIconContainer berpotensi memengaruhi susunan ikon sistem dan harus dicocokkan dengan layout asli.
+- Layout sumber belum boleh disalin langsung ke SystemUI target.
+
+### Status
+- Struktur system_icons.xml telah diperiksa.
+- Belum ada perubahan XML atau APK SystemUI asli.
+
+### Langkah berikutnya
+- Audit implementasi HideLayout dan ShowLayout serta dependensinya pada DEX sumber iPhone Duo.
+
