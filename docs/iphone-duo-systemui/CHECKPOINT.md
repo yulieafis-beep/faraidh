@@ -2534,3 +2534,33 @@ DEX tetap berada di repository privat fw-bungul. Jangan pindahkan DEX ke reposit
 
 ### Langkah berikutnya
 Baca ketiga file Java hasil dekompilasi, terutama NotificationIconManager dan NotificationDrawableConsumer. Cocokkan deklarasi interface dengan pemanggilan updateIcon pada BigPictureNotificationImageView.
+
+## Audit Interface Framework — 17 Desember 2026
+
+### NotificationIconManager
+Lokasi:
+~/yuli-bar/framework-audit/cloud-result/NotificationIconManager.java
+
+Deklarasi terverifikasi:
+public interface NotificationIconManager {
+    Runnable updateIcon(NotificationDrawableConsumer notificationDrawableConsumer, Icon icon);
+}
+
+### NotificationDrawableConsumer
+Lokasi:
+~/yuli-bar/framework-audit/cloud-result/NotificationDrawableConsumer.java
+
+Deklarasi terverifikasi:
+public interface NotificationDrawableConsumer {
+    void setImageDrawable(Drawable drawable);
+}
+
+### Analisis
+- updateIcon menerima NotificationDrawableConsumer dan Icon.
+- updateIcon mengembalikan Runnable.
+- NotificationDrawableConsumer menyediakan setImageDrawable(Drawable).
+- Framework menggunakan kontrak interface untuk menghubungkan image view dengan pengelola icon dari SystemUI.
+- Implementasi konkret dan alur internal updateIcon masih perlu diperiksa lebih lanjut.
+
+### Langkah berikutnya
+Audit lengkap BigPictureNotificationImageView.java untuk memeriksa bagaimana framework memanggil updateIcon, menjalankan Runnable, dan menerima Drawable.
