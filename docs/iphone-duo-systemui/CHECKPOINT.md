@@ -3493,3 +3493,44 @@ Audit classes.dex milik iPhone Duo untuk menemukan kelas, method, controller, da
 ### Langkah berikutnya
 - Audit lanjutan source `IPhoneDuoBatteryView.java`, mulai sekitar baris 281.
 
+
+## Audit IPhoneDuoBatteryView — Bagian 2 — 17 Desember 2026
+
+### Integrasi Settings
+`readBatteryState()` membaca:
+- `iphone_duo_battery_percent`, default 1.
+- `iphone_duo_charging_anim`, default 0.
+- `iphone_duo_battery_rainbow`, default 0.
+- Semua menggunakan `Settings.System.getIntForUser(..., -2)`.
+
+### Pembacaan baterai
+- Membuat snapshot melalui `context.registerReceiver(null, mBatteryFilter)`.
+- Membaca extra `level`, `scale`, dan `plugged`.
+- Persentase dihitung dengan `(level * 100) / scale` jika scale positif.
+- Charging ditentukan dari `plugged != 0`.
+- Power Save Mode diperiksa melalui PowerManager.isPowerSaveMode().
+
+### Rainbow shader
+- Membuat dua SweepGradient: fill dan track.
+- Menggunakan lima titik warna dengan posisi 0.0, 0.18, 0.36, 0.54, 0.72.
+- Shader diputar 136 derajat.
+- Rainbow dinonaktifkan saat charging atau Power Save aktif, serta ketika setting rainbow mati.
+- Shader dibuat ulang saat pusat koordinat berubah.
+
+### Animasi dan state
+- `getAnimatedLevel()` memakai fase 2600 ms dan 5000 ms.
+- Perubahan charging dan setting animasi memicu reset/transisi state.
+- `mPrevCharging`, `mPrevAnimEnabled`, dan `mPrevShowPercent` dipakai untuk membandingkan state.
+- `updateTint()` mengambil tint dari DarkIconDispatcher.
+- `onAttachedToWindow()` menambahkan DarkReceiver, menghapus callback lama, lalu memanggil `run()`.
+- `onDetachedFromWindow()` menghapus callback dan melepas DarkReceiver.
+
+### Batas kesimpulan
+- Mekanisme pembaruan berkala belum terverifikasi.
+- Isi lengkap `run()`, `onDraw()`, pengukuran View, dan pemanggilan `readBatteryState()` belum selesai diaudit.
+- Belum diketahui bagaimana setting utama `iphone_duo_status_bar_icon` mengendalikan visibilitas View.
+- Belum ada perubahan pada SystemUI asli.
+
+### Langkah berikutnya
+- Lanjutkan audit source mulai sekitar baris 560 sampai akhir.
+
