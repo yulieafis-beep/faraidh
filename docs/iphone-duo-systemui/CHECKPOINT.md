@@ -6162,3 +6162,15 @@ Temuan terverifikasi:
 
 Kesimpulan:
 BatteryBarController menggunakan pengaturan visibilitas generik Home Status Bar, termasuk animasi masuk. Perilaku akhir saat disembunyikan belum dapat dipastikan.
+
+## Audit access$adjustVisibility() - cabang penyembunyian
+
+Temuan terverifikasi:
+- Jika View sudah INVISIBLE (4) dan targetnya tetap 4, method langsung selesai.
+- Jika View sudah GONE (8) dan targetnya tetap 8, method langsung selesai.
+- Method menentukan apakah View sebelumnya sudah tersembunyi.
+- Jika shouldAnimateChange aktif dan View masih terlihat, animasi alpha menuju 0.0 dimulai.
+- Output belum mencakup sisa animasi keluar dan penetapan visibility akhir.
+
+Kesimpulan:
+Pengaturan visibilitas BatteryBarController menggunakan method generik yang mendukung INVISIBLE, GONE, dan animasi alpha. Detail penyelesaian animasi masih perlu diperiksa.
