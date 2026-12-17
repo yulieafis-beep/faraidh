@@ -5507,3 +5507,49 @@ Telusuri:
 - Asal View baterai yang diteruskan ke HomeStatusBarViewBinderImpl.bind().
 
 Belum ada perubahan Smali, XML, resource, atau build.
+
+## AUDIT UPDATE — HOME BINDER INTERFACE DAN PEMERIKSAAN BIND (2026-12-17)
+
+### Temuan terverifikasi
+
+1. Interface:
+   `smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinder.smali`
+
+   Interface hanya berisi deklarasi:
+   `HomeStatusBarViewBinder`
+   tanpa deklarasi method di dalam interface.
+
+2. Pencarian pemanggilan langsung:
+   `grep -Rnl 'HomeStatusBarViewBinder;->bind' smali_classes*`
+
+   Tidak menghasilkan output. Dengan demikian, pencarian exact invoke tersebut tidak menemukan pemanggilan langsung melalui interface di seluruh direktori Smali yang diperiksa.
+
+3. Implementasi konkret:
+   `smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl.smali`
+
+   Method:
+   `bind(PhoneStatusBarView, HomeStatusBarViewModel, Function1, Function1): void`
+
+4. Bagian awal method bind mengambil sejumlah View dari PhoneStatusBarView:
+   - `0x7f0b08cb`: status_bar_end_side_content.
+   - `0x7f0b0234`, `0x7f0b023a`, `0x7f0b0240`: View yang di-cast menjadi Clock.
+   - `0x7f0b015e`: BatteryBarController.
+   - `0x7f0b08d8`: LogoImage.
+
+5. Method melakukan pengaturan visibility awal pada beberapa View tersebut. Output yang dikirim berhenti pada bagian awal method, sehingga kelanjutan method belum dianalisis dalam audit ini.
+
+### Kesimpulan sementara
+
+- Interface HomeStatusBarViewBinder tidak mendeklarasikan method.
+- Implementasi bind() telah ditemukan, tetapi pemanggilan langsung melalui interface belum ditemukan oleh pencarian exact invoke.
+- BatteryBarController yang ditemukan merupakan komponen Infinity X; temuan ini tidak membuktikan bahwa komponen tersebut adalah ikon baterai sistem.
+- Asal dan tipe konkret $batteryView masih belum diketahui.
+- Jalur injection atau pemanggilan implementasi masih perlu ditelusuri.
+
+### Status
+
+Audit saja. Tidak ada perubahan Smali, XML, resource, atau build.
+
+### Langkah berikutnya
+
+Setelah pengguna mengatakan lanjut, telusuri jalur penyediaan/injection HomeStatusBarViewBinderImpl dan referensi implementasinya, tanpa mengasumsikan pemanggilan langsung melalui interface.
