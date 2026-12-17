@@ -2492,3 +2492,25 @@ Status: ekstraksi berhasil; unggah dan dekompilasi cloud belum dilakukan.
 4. Catat hasil audit terverifikasi ke checkpoint induk ini.
 
 Status: unggahan dilaporkan berhasil; workflow cloud belum dibuat atau dijalankan.
+
+## GitHub Actions Framework Audit — Berhasil
+
+Tanggal: 17 Desember 2026
+
+### Hasil
+- Repository privat: https://github.com/yulieafis-beep/fw-bungul
+- Workflow: Framework Class Audit
+- File workflow: .github/workflows/framework-audit.yml
+- Pemicu: workflow_dispatch
+- Eksekusi GitHub Actions dilaporkan berhasil (Success/hijau).
+
+### Target dekompilasi
+- com.android.internal.widget.BigPictureNotificationImageView
+- com.android.internal.widget.NotificationIconManager
+- com.android.internal.widget.NotificationDrawableConsumer
+
+### Langkah berikutnya
+Unduh artifact bernama framework-audit-results dari halaman hasil workflow, lalu periksa hasil dekompilasi. Keberhasilan workflow belum membuktikan semua target class berhasil dihasilkan; perlu pemeriksaan artifact.
+
+### Keamanan
+DEX tetap berada di repository privat fw-bungul. Jangan pindahkan DEX ke repository publik faraidh.
