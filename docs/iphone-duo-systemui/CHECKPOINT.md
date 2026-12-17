@@ -3054,3 +3054,39 @@ Sumber nilai maxWidth dan maxHeight belum teridentifikasi. Penetapan nilainya pe
 ### Langkah berikutnya
 Cari seluruh referensi BigPictureIconManager dan penulisan field maxWidth serta maxHeight di direktori hasil decompile SystemUI.
 
+
+## Audit sumber maxWidth dan maxHeight — 17 Desember 2026
+
+### Lokasi 1: Dagger initialization
+File:
+smali/com/android/systemui/dagger/DaggerReferenceGlobalRootComponent$ExpandableNotificationRowComponentImpl.smali
+
+Method:
+getBigPictureIconManager()
+
+Hasil terverifikasi:
+1. BigPictureIconManager dibuat melalui new-instance.
+2. Context diperoleh dari provideShadeDisplayAwareContextProvider.
+3. Context digunakan untuk memperoleh Resources.
+4. maxWidth diisi dari resource ID 0x10502bd.
+5. maxHeight diisi dari resource ID 0x10502bc.
+6. Keduanya dibaca menggunakan Resources.getDimensionPixelSize(I).
+
+### Lokasi 2: Configuration update
+File:
+smali_classes2/com/android/systemui/statusbar/notification/row/ExpandableNotificationRow.smali
+
+Hasil terverifikasi:
+1. BigPictureIconManager diperiksa agar tidak null.
+2. Context manager digunakan untuk memperoleh Resources.
+3. Resource 0x10502bd dibaca ulang dan disimpan ke maxWidth.
+4. Resource 0x10502bc dibaca ulang dan disimpan ke maxHeight.
+5. Dengan demikian, kedua batas ukuran diperbarui ketika jalur perubahan konfigurasi ini dijalankan.
+
+### Kesimpulan
+maxWidth dan maxHeight berasal dari resource dimensi Android melalui Context.getResources().getDimensionPixelSize().
+Nilai numerik dan nama resource belum teridentifikasi.
+
+### Langkah berikutnya
+Identifikasi nama dan nilai resource Android dengan ID 0x010502bd dan 0x010502bc dari framework-res.apk yang sesuai dengan ROM.
+
