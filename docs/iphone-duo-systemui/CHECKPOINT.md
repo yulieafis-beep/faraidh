@@ -5835,3 +5835,17 @@ Temuan terverifikasi:
 Keputusan:
 - Audit selanjutnya harus mencakup seluruh direktori smali*.
 - Audit tetap read-only; belum ada perubahan pada SystemUI.
+
+## Audit — konstruksi StatusBarRootFactory
+
+Temuan terverifikasi:
+- getStatusBarRootFactory() mengambil objek melalui statusBarRootFactoryProvider.get().
+- Provider berada pada DaggerReferenceGlobalRootComponent$ReferenceSysUIDisplaySubcomponentImpl$SwitchingProvider.smali.
+- Cabang :pswitch_5 membuat instance StatusBarRootFactory.
+- Dependency yang terlihat mencakup NotificationIconContainerStatusBarViewBinder dan ConnectedDisplaysStatusBarNotificationIconViewStore$Factory.
+- SwitchingProvider$224.create() membuat StatusBarInitializerImpl.
+- StatusBarInitializerImpl menyimpan StatusBarRootFactory dan HomeStatusBarComponent.Factory serta dependency lifecycle dan logger.
+
+Catatan:
+- Daftar lengkap argumen constructor StatusBarRootFactory belum diperoleh.
+- Audit tetap read-only.
