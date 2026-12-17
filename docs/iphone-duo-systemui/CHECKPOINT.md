@@ -3534,3 +3534,40 @@ Audit classes.dex milik iPhone Duo untuk menemukan kelas, method, controller, da
 ### Langkah berikutnya
 - Lanjutkan audit source mulai sekitar baris 560 sampai akhir.
 
+
+## Audit IPhoneDuoBatteryView — Bagian 3 — 17 Desember 2026
+
+### Penggambaran dan ukuran
+- `onDraw()` menghitung ukuran berdasarkan lebar dan tinggi View.
+- Skala ring: 84% dari dimensi terkecil.
+- Pusat ring dihitung dari titik tengah View.
+- Urutan gambar: `prepRing()`, `drawRingAnimated()`, `drawTopLabel()`.
+- `onMeasure()` menetapkan ukuran persegi.
+- Jika tinggi tidak tersedia, ukuran default adalah 24dp.
+- `onLayout()` memanggil `updateTint()`.
+
+### Mekanisme Runnable
+- `run()` memanggil `readBatteryState()` setiap 125 tick.
+- Saat kondisi stabil, interval `postDelayed()` adalah 250 ms.
+- Saat charging dengan animasi aktif atau transisi belum selesai, interval adalah 24 ms.
+- `invalidate()` dipanggil untuk meminta penggambaran ulang.
+- Callback lama dihapus dengan `removeCallbacks(this)` sebelum dijadwalkan kembali.
+- Animasi charging menggunakan penghitung `mAnimStep` dengan batas 90.
+- Animasi label menggunakan `mLabelTick` dengan batas 814.
+- Transisi label menggunakan `mTransTick` dengan batas 32.
+
+### Status audit Battery View
+- Konstruktor dan struktur kelas telah diperiksa.
+- Penggambaran ring, teks persentase, dan ikon petir telah diperiksa.
+- Pembacaan Settings dan status baterai telah diperiksa.
+- Rainbow shader dan warna telah diperiksa.
+- DarkIconDispatcher telah diperiksa.
+- Siklus Runnable dan interval pembaruan telah diperiksa.
+- Belum dilakukan pengujian runtime atau integrasi ke ROM target.
+
+### Kesimpulan sementara
+IPhoneDuoBatteryView merupakan custom View mandiri dengan mekanisme gambar dan animasi berbasis Canvas. Porting membutuhkan integrasi View, siklus Runnable, Settings.System, dan DarkIconDispatcher yang kompatibel dengan SystemUI target.
+
+### Langkah berikutnya
+Mulai audit `IPhoneDuoNetworkView.java` dari bagian awal.
+
