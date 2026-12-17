@@ -2715,3 +2715,26 @@ SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/r
 
 ### Langkah berikutnya
 Lanjutkan pembacaan loadImageSync() mulai baris 520 sampai akhir metode untuk memetakan semua tipe Icon, hasil Drawable, state, dan penanganan error.
+
+## Lanjutan audit loadImageSync — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali
+
+### Hasil terverifikasi
+1. Sumber URI menggunakan ContentResolver dan ImageDecoder.createSource().
+2. Sumber byte menggunakan getDataBytes(), getDataOffset(), dan getDataLength().
+3. Resource mencoba resolveResourcesForIcon(), kemudian ImageDecoder.
+4. Jika resource tidak berhasil diselesaikan, digunakan Icon.loadDrawable() sebagai fallback.
+5. Bitmap dibungkus menjadi BitmapDrawable.
+6. Drawable yang berhasil dimuat diperiksa apakah Icon memiliki tint.
+7. Jika memiliki tint, Drawable dimutate(), lalu diberi TintList dan BlendMode.
+8. Setelah pemuatan, ukuran intrinsik Drawable dibandingkan dengan drawableSize pada DrawableState.PlaceHolder.
+9. Terdapat jalur penanganan mismatch dimensi, tetapi akhir jalur belum terbaca.
+
+### Catatan
+Pemetaan nomor tipe Icon ke masing-masing cabang switch belum disimpulkan karena tabel packed-switch belum diperiksa.
+Output metode juga masih terpotong pada bagian penanganan mismatch dimensi.
+
+### Langkah berikutnya
+Lanjutkan pembacaan loadImageSync() mulai sekitar baris 680 sampai akhir metode, kemudian periksa tabel packed-switch jika diperlukan.
