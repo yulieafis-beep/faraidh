@@ -2808,3 +2808,24 @@ Penanganan hasil gambar, penerapan Drawable, exception, dan akhir coroutine belu
 
 ### Langkah berikutnya
 Lanjutkan pembacaan invokeSuspend() mulai sekitar baris 250 sampai akhir file.
+
+## Penyelesaian audit startLoadingJob$1 — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$startLoadingJob$1.smali
+
+### Hasil terverifikasi
+1. Coroutine menjalankan BigPictureIconManager.access$loadImage() sebagai operasi suspend.
+2. Setelah operasi selesai, BigPictureStatsManager.onEnd(UUID) dipanggil.
+3. Jika onEnd menghasilkan nilai Integer, nilai tersebut diteruskan ke trackEvent().
+4. Pada jalur exception, UUID dihapus dari startTimes.
+5. Jalur exception juga memanggil onEnd(UUID).
+6. Jika onEnd menghasilkan nilai, trackEvent() tetap dipanggil sebelum exception dilempar kembali.
+7. Coroutine menggunakan label untuk mengatur proses suspend dan resume.
+8. Tidak ditemukan pemanggilan langsung NotificationDrawableConsumer.setImageDrawable() pada coroutine ini.
+
+### Kesimpulan sementara
+startLoadingJob$1 mengatur pemuatan asynchronous dan pencatatan statistik. Lokasi penerapan Drawable belum dipastikan dan perlu ditelusuri melalui access$loadImage().
+
+### Langkah berikutnya
+Audit method access$loadImage() pada BigPictureIconManager.smali untuk mengetahui proses pemuatan dan penerapan hasil gambar.
