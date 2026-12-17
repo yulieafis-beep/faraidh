@@ -2275,3 +2275,97 @@ Belum ada hook, build, maupun pengujian runtime.
 
 Baca seluruh hasil decompile BigPictureNotificationImageView.java untuk memeriksa implementasi setIconManager() dan pemanggilan updateIcon().
 
+
+---
+
+## Terobosan audit: pemanggil updateIcon ditemukan di framework
+
+Tanggal: 17 Desember 2026
+
+### File yang diperiksa
+
+`~/yuli-bar/framework-audit/BigPictureNotificationImageView.java`
+
+Class:
+`com.android.internal.widget.BigPictureNotificationImageView`
+
+Sumber:
+`/system/framework/framework.jar`, classes5.dex.
+
+### Temuan terverifikasi
+
+#### 1. Implementasi setIconManager()
+
+```java
+public void setIconManager(NotificationIconManager notificationIconManager) {
+    this.mIconManager = notificationIconManager;
+}
+public void setImageIcon(Icon icon) {
+    if (this.mIconManager != null) {
+        this.mIconManager.updateIcon(this, icon).run();
+    } else {
+        lambda$setImageURIAsync$0(loadImage(icon));
+    }
+}
+public Runnable setImageIconAsync(Icon icon) {
+    if (this.mIconManager != null) {
+        return this.mIconManager.updateIcon(this, icon);
+    }
+cd ~/faraidh-systemui-checkpoints
+
+cat >> docs/iphone-duo-systemui/CHECKPOINT.md <<'EOF'
+
+---
+
+## Terobosan audit: pemanggil updateIcon ditemukan di framework
+
+Tanggal: 17 Desember 2026
+
+### File yang diperiksa
+`~/yuli-bar/framework-audit/BigPictureNotificationImageView.java`
+
+Sumber:
+`/system/framework/framework.jar`, classes5.dex.
+
+### Temuan terverifikasi
+
+1. `setIconManager()` menyimpan NotificationIconManager ke field `mIconManager`.
+
+2. Method `setImageIcon(Icon)` memanggil:
+   `mIconManager.updateIcon(this, icon).run()`
+
+3. Method `setImageIconAsync(Icon)` mengembalikan:
+   `mIconManager.updateIcon(this, icon)`
+
+4. Parameter pertama adalah ImageView yang mengimplementasikan NotificationDrawableConsumer.
+
+### Rantai integrasi
+
+BigPictureLayoutInflaterFactory
+-> BigPictureNotificationImageView.setIconManager()
+-> mIconManager
+-> setImageIcon()/setImageIconAsync()
+-> NotificationIconManager.updateIcon()
+-> BigPictureIconManager.updateIcon()
+
+### Kesimpulan
+
+Pemanggil updateIcon berada di framework Android, bukan di direktori Smali SystemUI. Integrasi dilakukan melalui interface NotificationIconManager.
+
+### Batas audit
+
+- Hasil decompile Java menunjukkan kedua jalur pemanggilan updateIcon.
+- JADX melaporkan satu error, tetapi bagian method terkait terlihat utuh.
+- Definisi NotificationIconManager dan NotificationDrawableConsumer belum diperiksa.
+
+### Status modifikasi
+
+Tidak ada perubahan pada framework maupun SystemUI.
+Belum ada hook, build, atau pengujian runtime.
+
+### Target berikutnya
+
+Audit definisi interface:
+- NotificationIconManager
+- NotificationDrawableConsumer
+
