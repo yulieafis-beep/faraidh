@@ -3201,3 +3201,23 @@ Diperlukan pemeriksaan isi direktori dan hasil ekstraksi framework lebih lanjut.
 ### Langkah berikutnya
 Periksa struktur folder framework-audit untuk menentukan lokasi sumber yang dapat digunakan untuk mengaudit kelas android.graphics.drawable.Icon.
 
+
+## Audit lokasi sumber kelas Icon — 17 Desember 2026
+
+### Hasil pemeriksaan
+Folder ~/yuli-bar/framework-audit berisi:
+- classes5.dex
+- BigPictureNotificationImageView.java
+- cloud-result/BigPictureNotificationImageView.java
+- cloud-result/NotificationDrawableConsumer.java
+- cloud-result/NotificationIconManager.java
+- interfaces/NotificationIconManager.java
+
+### Kesimpulan
+Kelas android.graphics.drawable.Icon belum tersedia dalam hasil dekompilasi yang diperiksa.
+Pencarian konstanta TYPE_BITMAP, TYPE_RESOURCE, TYPE_DATA, TYPE_URI, TYPE_ADAPTIVE_BITMAP, dan TYPE_URI_ADAPTIVE_BITMAP belum dapat dilakukan dari sumber tersebut.
+
+### Keputusan
+Jangan menyimpulkan pemetaan nama kategori berdasarkan angka saja.
+Langkah berikutnya adalah mengidentifikasi DEX framework yang memuat android.graphics.drawable.Icon, kemudian mengambil kelas tersebut untuk diperiksa.
+
