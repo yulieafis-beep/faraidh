@@ -6508,3 +6508,26 @@ Tahap ini menghasilkan daftar notificationKey dari chip Active yang terlihat. Pe
 
 Status:
 Audit-only. Tidak ada perubahan Smali, XML, resource, atau APK.
+
+## Audit map$1: pemetaan Active, Inactive, Overflow
+
+File:
+`smali_classes2/com/android/systemui/statusbar/chips/ui/viewmodel/OngoingActivityChipsViewModel$special$$inlined$map$1$2.smali`
+
+Temuan terverifikasi:
+- v6 = active.
+- v7 = overflow.
+- v8 = inactive.
+- Urutan sumber: notifs, kemudian screenRecord, shareToApp, castToOtherDevice, dan call.
+- Penghitung kuota Active dimulai dari 3.
+- Active masuk ke active jika kuota masih tersedia dan tidak terkena kondisi khusus shareToApp ketika screenRecord juga Active.
+- Kuota berkurang hanya jika chip yang dimasukkan ke active memiliki isHidden == false.
+- Active yang tidak masuk active dimasukkan ke overflow.
+- Inactive dimasukkan ke inactive.
+- Karena chip tersembunyi tidak mengurangi kuota, jumlah elemen active dapat melebihi tiga.
+
+Kesimpulan:
+Kuota tiga membatasi jumlah chip Active yang terlihat, bukan selalu jumlah total elemen dalam daftar active.
+
+Status:
+Audit-only. Tidak ada perubahan Smali, XML, resource, atau APK.
