@@ -6668,3 +6668,46 @@ Batas kesimpulan:
 
 Status: audit registrasi dan cleanup listener selesai.
 Langkah berikutnya: audit initial visibility check pada createIsAppVisibleFlow$2.smali.
+
+## Audit: initial visibility check AppVisibility
+
+File:
+smali/com/android/systemui/activity/data/repository/ActivityManagerRepositoryImpl$createIsAppVisibleFlow$2.smali
+
+Temuan terverifikasi:
+
+1. Coroutine ini digunakan sebagai onStart pada createIsAppVisibleFlow.
+
+2. Pemeriksaan awal:
+   - Mengambil ActivityManager dari ActivityManagerRepositoryImpl.activityManager.
+   - Mengambil UID dari $creationUid.
+   - Memanggil ActivityManager.getUidImportance(creationUid).
+   - Membandingkan importance dengan 0x64 (100).
+   - Importance <= 100 menghasilkan Boolean true.
+   - Importance > 100 menghasilkan Boolean false.
+
+3. Pengiriman nilai:
+   - Hasil dikonversi menjadi java.lang.Boolean.
+   - Hasil dicatat melalui Logger level DEBUG.
+   - Nilai dikirim melalui FlowCollector.emit().
+
+4. Penanganan SecurityException:
+   - Pemeriksaan awal dan emit berada dalam jalur try-catch SecurityException.
+   - Jika SecurityException terjadi, error dicatat melalui Logger level ERROR.
+   - Coroutine kemudian mengirim Boolean.FALSE melalui FlowCollector.emit().
+   - Setelah proses selesai, coroutine mengembalikan Kotlin Unit.
+
+5. Rantai AppVisibility yang telah diaudit:
+   - onStart melakukan pemeriksaan awal getUidImportance().
+   - Listener didaftarkan melalui addOnUidImportanceListener(listener, 100).
+   - Callback listener memfilter creationUid dan mengubah importance <= 100 menjadi true.
+   - awaitClose menjalankan callback cleanup.
+   - Cleanup memanggil removeOnUidImportanceListener() menggunakan objek listener yang sama.
+   - Flow hasil pemeriksaan diteruskan ke runningFold untuk membentuk AppVisibilityModel.
+
+Batas kesimpulan:
+- Belum mengaudit seluruh konsumen AppVisibilityModel di luar jalur notification chip yang telah diperiksa.
+- Belum ada perubahan Smali, XML, resource, build, atau runtime test.
+
+Status: audit initial visibility check selesai.
+Langkah berikutnya: audit konsumen AppVisibilityModel lainnya untuk memetakan dampak visibility pada fitur SystemUI lain.
