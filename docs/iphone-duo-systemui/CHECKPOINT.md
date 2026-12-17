@@ -5283,3 +5283,52 @@ Periksa implementasi access$adjustVisibility() dan definisi isNotificationIconCo
 Audit hubungan binder dan BatteryBarController selesai.
 Tidak ada perubahan Smali, XML, build, atau runtime test.
 
+
+---
+
+## Audit lanjutan: VisibilityModel dan Flow notifikasi
+
+### adjustVisibility()
+File:
+`SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl.smali`
+
+Temuan terverifikasi:
+- Target VISIBLE (0): View dibuat VISIBLE; jika tidak perlu animasi, alpha langsung 1.0. Jika perlu animasi, ALPHA_IN selama 320 ms dengan delay 50 ms.
+- Target tersembunyi (INVISIBLE 4 atau GONE 8): jika status View sudah sama dengan target, fungsi langsung kembali.
+- Jika View masih terlihat dan animasi diminta, alpha dianimasikan ke 0 selama 160 ms menggunakan ALPHA_OUT. End action menggunakan `HomeStatusBarViewBinderImpl$hide$1`, yang menyimpan View dan target visibility.
+- Jika animasi tidak diperlukan atau View sudah tersembunyi, alpha disetel 0 dan target visibility langsung diterapkan.
+- Isi metode `hide$1.run()` belum diperiksa secara terpisah.
+
+### Flow isNotificationIconContainerVisible
+File:
+`SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/viewmodel/HomeStatusBarViewModelImpl.smali`
+
+Pemanggilan:
+`combine(v13, v3, v1, isNotificationIconContainerVisible$1)`
+
+Pemetaan register pada titik combine:
+1. `v13` = `StatusBarVisibilityInteractor.shouldHomeStatusBarBeVisible`.
+2. `v3` = Flow `isAnyChipVisible`, yang dibentuk dari kombinasi Flow terkait chip.
+3. `v1` = `HomeStatusBarInteractor.visibilityViaDisableFlags`.
+
+Pembentukan `visibilityViaDisableFlags`:
+- Bersumber dari `DisableFlagsInteractor.disableFlags`.
+- Dipetakan melalui `HomeStatusBarInteractor$special$$inlined$map$1`.
+
+Pembentukan `shouldShowOperatorName`:
+- Menggabungkan `AirplaneModeInteractor.isAirplaneMode` dan Flow `showCarrierInStatusBar`.
+- Flow ini bukan input langsung ketiga untuk combine notifikasi.
+
+Logika lambda `isNotificationIconContainerVisible$1`:
+- VISIBLE (0) hanya jika `shouldHomeStatusBarBeVisible == true`, `isAnyChipVisible == false`, dan `areNotificationIconsAllowed == true`.
+- Selain itu menghasilkan GONE (8).
+- `shouldAnimateChange` diambil dari `StatusBarDisableFlagsVisibilityModel.animate`.
+- Hasil combine menggunakan `distinctUntilChanged`.
+
+Kesimpulan:
+Visibilitas notification icon container ditentukan oleh tiga sumber Flow, bukan hanya disable flags. Status Home Status Bar dan keberadaan chip juga memengaruhinya.
+
+Status audit:
+- Pemetaan tiga Flow telah diverifikasi dari instruksi Smali di sekitar pemanggilan combine.
+- Isi Runnable `HomeStatusBarViewBinderImpl$hide$1.run()` masih perlu diperiksa jika audit callback hide ingin dituntaskan.
+- Belum ada perubahan XML, Smali, resource, atau APK.
