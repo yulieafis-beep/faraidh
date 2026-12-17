@@ -4944,3 +4944,45 @@ Audit constructor selesai. Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit BatteryBar$1 untuk memeriksa penanganan BATTERY_CHANGED, SCREEN_OFF, dan SCREEN_ON.
 
+
+## Audit BatteryBar$1 BroadcastReceiver — 17 Desember 2026
+
+### File
+smali/com/android/systemui/infinity/batterybar/BatteryBar$1.smali
+
+### BATTERY_CHANGED
+- Membaca Intent extra "level", default 0.
+- Memperbarui BatteryBar.mBatteryLevel.
+- Membaca Intent extra "status", default 0.
+- mBatteryCharging true hanya jika status == 2 (BATTERY_STATUS_CHARGING).
+- Jika charging dan level < 100, memanggil start().
+- Selain kondisi tersebut, memanggil stop().
+- Setelah itu memanggil setProgress$1(mBatteryLevel).
+
+### SCREEN_OFF
+- Memanggil stop().
+- Animasi charger dihentikan ketika layar mati.
+
+### SCREEN_ON
+- Memeriksa mBatteryCharging.
+- Memeriksa mBatteryLevel < 100.
+- Jika keduanya terpenuhi, memanggil start().
+- Tidak memanggil setProgress$1().
+
+### Temuan penting
+- Receiver mengendalikan animasi berdasarkan status baterai dan kondisi layar.
+- start() tetap memiliki pemeriksaan shouldAnimateCharging.
+- Level baterai terakhir disimpan dalam field mBatteryLevel.
+- Receiver ini berbeda dari BatteryBarController$1.
+
+### Kesimpulan integrasi
+Pertahankan seluruh alur receiver BatteryBar Infinity X.
+Komponen iPhone Duo harus mempunyai pengendalian lifecycle dan animasi sendiri, tanpa mengambil alih receiver BatteryBar.
+
+### Status
+Audit BatteryBar$1 selesai.
+Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit BatteryBarController.addBars() dan hubungan parameter constructor dengan konfigurasi lokasi, style, dan orientasi.
+
