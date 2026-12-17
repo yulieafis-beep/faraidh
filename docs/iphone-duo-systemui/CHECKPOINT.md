@@ -6033,3 +6033,24 @@ Belum ada perubahan Smali atau resource.
 
 Langkah berikutnya:
 Audit potongan bind() yang mengambil battery_composable_view dan battery_bar untuk memastikan hubungan keduanya.
+
+## Audit Hubungan battery_bar dan battery_composable_view
+
+File:
+`smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl.smali`
+
+Temuan terverifikasi:
+- `0x7f0b015f` = battery_composable_view.
+- View tersebut diambil menggunakan findViewById(), disimpan pada register v4, lalu diteruskan ke coroutine sebagai parameter android.view.View.
+- Tidak ada cast eksplisit ke ComposeView pada potongan bind() yang diperiksa.
+- `0x7f0b015e` = battery_bar.
+- View tersebut diambil menggunakan requireViewById() dan di-cast menjadi Infinity BatteryBarController.
+- Keduanya diteruskan secara terpisah ke HomeStatusBarViewBinderImpl$bind$1.
+
+Kesimpulan:
+Home binder menyiapkan dua komponen baterai berbeda. Tipe aktual battery_composable_view dan cara pemakaiannya belum diketahui. Belum terbukti bahwa view tersebut menerima konten Compose.
+
+Belum ada perubahan Smali atau resource.
+
+Langkah berikutnya:
+Audit coroutine HomeStatusBarViewBinderImpl$bind$1 untuk mengetahui penggunaan $batteryView dan $batteryBar.
