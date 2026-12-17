@@ -2691,3 +2691,27 @@ Belum ada perubahan Smali, XML, resource, hook, build, atau runtime test.
 
 ### Langkah berikutnya
 Audit sumber pembuatan dan isi Kotlin Pair, terutama createPlaceHolder(), loadImageSync(), dan DrawableState, untuk memahami jenis Drawable dan state yang digunakan sebelum penerapan.
+
+## Audit createPlaceHolder dan loadImageSync — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager.smali
+
+### createPlaceHolder() — hasil terverifikasi
+1. Membuat PlaceHolderDrawable.
+2. Mengisi width dan height berdasarkan Android Size.
+3. Membuat DrawableState.PlaceHolder.
+4. Menyimpan Icon sumber ke field icon.
+5. Menyimpan ukuran Drawable ke field drawableSize.
+6. Mengembalikan Kotlin Pair berisi placeholder dan state.
+
+### loadImageSync() — hasil sementara
+1. Menggunakan ImageLoaderImpl.
+2. Membaca tipe Icon melalui getType() dan packed-switch.
+3. Memiliki fallback Icon.loadDrawable(context).
+4. Salah satu jalur membuat AdaptiveIconDrawable dengan BitmapDrawable.
+5. Jalur URI menggunakan ContentResolver, ImageDecoder.createSource(), dan ImageLoaderImpl.loadDrawableSync().
+6. Audit belum selesai karena output terpotong pada baris 526.
+
+### Langkah berikutnya
+Lanjutkan pembacaan loadImageSync() mulai baris 520 sampai akhir metode untuk memetakan semua tipe Icon, hasil Drawable, state, dan penanganan error.
