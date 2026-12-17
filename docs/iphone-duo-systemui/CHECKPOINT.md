@@ -6625,3 +6625,46 @@ Batas kesimpulan:
 - Belum ada perubahan Smali, XML, resource, build, atau runtime test.
 
 Status: audit sumber AppVisibilityModel selesai; lanjutkan audit registrasi listener dan jalur awal pemeriksaan visibility.
+
+## Audit: registrasi dan cleanup AppVisibility listener
+
+Temuan terverifikasi:
+
+1. File:
+   smali/com/android/systemui/activity/data/repository/ActivityManagerRepositoryImpl$createIsAppVisibleFlow$1.smali
+
+2. Registrasi listener:
+   - Membuat ActivityManagerRepositoryImpl$createIsAppVisibleFlow$1$listener$1.
+   - Mengambil ActivityManager dari field activityManager.
+   - Memanggil addOnUidImportanceListener(listener, 100).
+   - Registrasi dilindungi try-catch SecurityException.
+   - Jika SecurityException terjadi, error dicatat melalui Logger.
+
+3. Mekanisme cleanup:
+   - Setelah registrasi, coroutine membuat ExternalSyntheticLambda2.
+   - Lambda menyimpan ActivityManagerRepositoryImpl pada f$0.
+   - Lambda menyimpan objek listener pada f$1.
+   - Lambda diberikan kepada ProduceKt.awaitClose().
+
+4. Isi callback cleanup:
+   File:
+   smali/com/android/systemui/activity/data/repository/ActivityManagerRepositoryImpl$createIsAppVisibleFlow$1$$ExternalSyntheticLambda2.smali
+
+   - Mengambil ActivityManager dari f$0.
+   - Mengambil listener yang sama dari f$1.
+   - Memanggil removeOnUidImportanceListener(listener).
+   - Mengembalikan Kotlin Unit.
+
+5. Kesimpulan:
+   - Listener didaftarkan dengan ambang importance 100.
+   - Flow menggunakan awaitClose untuk menjalankan callback cleanup.
+   - Objek listener yang dilepas adalah objek yang sama dengan yang didaftarkan.
+   - Mekanisme pelepasan listener terverifikasi pada jalur cleanup awaitClose.
+
+Batas kesimpulan:
+- Belum memeriksa perilaku jika registrasi gagal karena SecurityException secara menyeluruh.
+- Belum mengaudit initial visibility check pada onStart.
+- Belum ada perubahan Smali, XML, resource, build, atau runtime test.
+
+Status: audit registrasi dan cleanup listener selesai.
+Langkah berikutnya: audit initial visibility check pada createIsAppVisibleFlow$2.smali.
