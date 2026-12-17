@@ -2006,3 +2006,90 @@ Audit ini belum menentukan seluruh pemanggil `updateIcon()` maupun bagaimana Run
 ### Status
 
 Audit `access$applyDrawableAndState()` selesai. Tahap berikutnya adalah menelusuri pemanggil `updateIcon()` dan jalur eksekusi Runnable hasilnya.
+
+---
+
+## Audit lanjutan BigPictureIconManager — jalur integrasi NotificationIconManager
+
+Tanggal: 17 Desember 2026
+
+### File yang diperiksa
+
+1. `smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureLayoutInflaterFactory.smali`
+2. `smali_classes2/com/android/systemui/statusbar/notification/collection/coordinator/PreparationCoordinator.smali`
+3. `smali_classes2/com/android/systemui/statusbar/notification/row/wrapper/NotificationBigPictureTemplateViewWrapper.smali`
+
+### Temuan terverifikasi
+
+#### 1. BigPictureLayoutInflaterFactory.instantiate()
+
+- Memeriksa tipe view bernilai `2`.
+- Memastikan nama class adalah `com.android.internal.widget.BigPictureNotificationImageView`.
+- Membuat instance `BigPictureNotificationImageView`.
+- Mengambil `mBigPictureIconManager` dari `ExpandableNotificationRow`.
+- Memasang manager melalui:
+  `BigPictureNotificationImageView.setIconManager(NotificationIconManager)`.
+- Mengembalikan view yang dibuat.
+
+Temuan ini membuktikan bahwa BigPictureIconManager dipasang ke image view melalui interface `NotificationIconManager`.
+
+#### 2. PreparationCoordinator
+
+- Mengambil `ExpandableNotificationRow` dari NotificationEntry.
+- Mengakses `mBigPictureIconManager`.
+- Jika manager dan `lastLoadingJob` tersedia, membatalkan job melalui `JobSupport.cancel(null)`.
+- Selanjutnya menandai sejumlah content view sebagai freeable dan meminta rebind.
+
+#### 3. NotificationBigPictureTemplateViewWrapper
+
+Method `onContentShown(Z)`:
+- Mengambil manager dari row.
+- Jika tersedia, memanggil `BigPictureIconManager.onViewShown(Z)`.
+
+Method `onContentUpdated()`:
+- Memanggil implementasi superclass.
+- Mencari `BigPictureNotificationImageView` berdasarkan ID `0x1020277`.
+- Menyimpan image view ke field `mImageView`.
+- Mengambil notification extras `android.largeIcon.big`.
+- Memeriksa large icon untuk keperluan penanganan icon notifikasi.
+
+### Kesimpulan
+
+Rantai integrasi yang telah dibuktikan:
+
+`ExpandableNotificationRow`
+-> `BigPictureLayoutInflaterFactory.instantiate()`
+-> `BigPictureNotificationImageView`
+-> `setIconManager(NotificationIconManager)`
+-> `BigPictureIconManager`
+
+Lifecycle visibilitas:
+`NotificationBigPictureTemplateViewWrapper.onContentShown()`
+-> `BigPictureIconManager.onViewShown()`
+
+Lifecycle pembatalan:
+`PreparationCoordinator`
+-> `lastLoadingJob`
+-> `JobSupport.cancel(null)`
+
+### Batas kesimpulan
+
+- Pencarian literal `BigPictureIconManager;->updateIcon(` pada direktori Smali yang diperiksa tidak menemukan pemanggilan langsung.
+- Hal tersebut belum membuktikan bahwa `updateIcon()` tidak digunakan.
+- Pemasangan melalui interface `NotificationIconManager` membuka kemungkinan pemanggilan melalui tipe interface atau jalur lain.
+- Belum ditemukan siapa yang menerima dan menjalankan Runnable hasil `updateIcon()`.
+- Isi lengkap jalur `onContentUpdated()` belum seluruhnya diperiksa.
+
+### Status modifikasi
+
+Tidak ada perubahan Smali, XML, resource, atau APK.
+Belum ada hook, build, maupun pengujian runtime.
+
+### Target audit berikutnya
+
+Telusuri seluruh referensi:
+- `NotificationIconManager`
+- `updateIcon`
+
+Fokus pada pemanggilan melalui interface dan jalur eksekusi Runnable hasil `BigPictureIconManager.updateIcon()`.
+
