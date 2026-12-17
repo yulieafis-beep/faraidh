@@ -5810,3 +5810,16 @@ Temuan terverifikasi:
 Keputusan:
 - Tetap audit-only, tidak mengubah Smali/XML/resource dan tidak build.
 - Audit berikutnya menelusuri implementasi SwitchingProvider$224 serta sumber getStatusBarRootFactory().
+
+## Audit — penelusuran implementasi ReferenceSysUIComponent
+
+Temuan:
+- Pencarian getStatusBarRootFactory hanya menemukan invoke-interface pada MultiDisplayStatusBarInitializerStore.smali.
+- Pencarian SwitchingProvider$224 hanya menemukan deklarasi field, constructor, penyimpanan field, dan pemanggilan create() pada file yang sama.
+- Belum ditemukan file implementasi SwitchingProvider$224.
+- Pencarian ReferenceSysUIComponentImpl berdasarkan substring menghasilkan banyak file pemanggil/referensi, bukan bukti file implementasi component.
+- Sumber StatusBarRootFactory dan injeksi HomeStatusBarViewBinder masih belum ditemukan.
+
+Keputusan:
+- Audit tetap read-only.
+- Langkah selanjutnya memeriksa struktur direktori Dagger dan lokasi kelas berdasarkan nama file aktual.
