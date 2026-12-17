@@ -3090,3 +3090,30 @@ Nilai numerik dan nama resource belum teridentifikasi.
 ### Langkah berikutnya
 Identifikasi nama dan nilai resource Android dengan ID 0x010502bd dan 0x010502bc dari framework-res.apk yang sesuai dengan ROM.
 
+
+## Audit framework Big Picture dimensions — 17 Desember 2026
+
+### File sumber
+/system/framework/framework-res.apk
+
+### Alat
+aapt2 dump resources
+
+### Hasil terverifikasi
+1. Resource ID 0x010502bc:
+   dimen/notification_big_picture_max_height
+   Nilai: 284.000000dp
+
+2. Resource ID 0x010502bd:
+   dimen/notification_big_picture_max_width
+   Nilai: 320.000000dp
+
+3. BigPictureIconManager mengambil kedua resource menggunakan Resources.getDimensionPixelSize().
+4. ExpandableNotificationRow membaca ulang kedua resource pada jalur perubahan konfigurasi.
+
+### Kesimpulan
+Batas ukuran gambar Big Picture adalah 320dp x 284dp pada resource framework yang diperiksa. Nilai piksel aktual mengikuti density perangkat.
+
+### Langkah berikutnya
+Lanjutkan audit jalur image loading dan lifecycle Big Picture sebelum menyusun blueprint kompatibilitas iPhone Duo.
+
