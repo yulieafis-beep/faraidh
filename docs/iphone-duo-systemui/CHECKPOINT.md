@@ -5036,3 +5036,45 @@ Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit pemetaan mLocation dan mStyle dari onTuningChanged(), termasuk kemungkinan nilai posisi yang digunakan ROM.
 
+
+## Audit BatteryBarController.onTuningChanged() — 17 Desember 2026
+
+### File
+smali/com/android/systemui/infinity/batterybar/BatteryBarController.smali
+
+### Tuner keys
+1. system:statusbar_battery_bar
+   - Menyimpan nilai ke mLocation.
+   - Nilai fallback null: 0.
+   - Memanggil addBars().
+
+2. system:statusbar_battery_bar_style
+   - Menyimpan nilai ke mStyle.
+   - Nilai fallback null: 0.
+   - Memanggil addBars().
+
+3. system:statusbar_battery_bar_thickness
+   - Menyimpan nilai ke mThickness.
+   - Nilai fallback null: 2.
+   - Memanggil configThickness().
+
+### Perilaku
+- Perubahan lokasi membangun ulang BatteryBar.
+- Perubahan style membangun ulang BatteryBar.
+- Perubahan thickness hanya mengatur ulang ukuran.
+- Key yang tidak dikenali diabaikan.
+- Nilai tuner diproses menggunakan Integer.parseInt().
+- Nilai fallback merupakan fallback ketika p2 null, bukan bukti default global ROM.
+
+### Keputusan integrasi
+Pertahankan ketiga tuner key Infinity X.
+Gunakan key terpisah untuk pengaturan iPhone Duo.
+Jangan menggunakan key BatteryBar untuk mengendalikan komponen iPhone Duo.
+
+### Status
+Audit onTuningChanged() selesai.
+Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit konstruktor BatteryBarController dan inisialisasi field awal untuk melengkapi pemetaan konfigurasi controller.
+
