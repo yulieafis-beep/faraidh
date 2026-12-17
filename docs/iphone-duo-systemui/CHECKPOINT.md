@@ -4472,3 +4472,42 @@ Audit configThickness() selesai. Tidak ada perubahan Smali atau XML.
 ### Langkah berikutnya
 Audit onAttachedToWindow() untuk mengetahui lifecycle, penerimaan broadcast baterai, dan registrasi TunerService.
 
+
+## Audit BatteryBarController.onAttachedToWindow() — 17 Desember 2026
+
+### Lifecycle
+- Memanggil superclass onAttachedToWindow().
+- Memeriksa mAttached.
+- Jika sudah attached, langsung return.
+- Jika belum, mengatur mAttached = true.
+
+### Penentuan orientasi
+Membaca LayoutParams.height:
+- height == -1 (MATCH_PARENT): isVertical = true.
+- Selain itu: isVertical = false.
+
+### Broadcast baterai
+Membuat IntentFilter untuk:
+android.intent.action.BATTERY_CHANGED
+
+Mendaftarkan mIntentReceiver melalui Context.registerReceiver().
+
+### Registrasi TunerService
+Mengambil TunerServiceImpl melalui Dependency dan mendaftarkan tiga key:
+
+1. system:statusbar_battery_bar
+2. system:statusbar_battery_bar_style
+3. system:statusbar_battery_bar_thickness
+
+### Kesimpulan
+BatteryBarController menginisialisasi orientasi, receiver baterai, dan pengaturan TunerService ketika dipasang ke window.
+
+### Keputusan integrasi
+Pertahankan receiver baterai dan registrasi TunerService Infinity X. Jangan menghapus atau mengganti controller ini saat porting iPhone Duo.
+
+### Status
+Audit selesai. Tidak ada perubahan Smali atau XML.
+
+### Langkah berikutnya
+Audit onDetachedFromWindow() untuk memeriksa pelepasan receiver dan registrasi TunerService.
+
