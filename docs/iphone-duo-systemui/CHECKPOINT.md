@@ -2640,3 +2640,22 @@ updateIcon tidak langsung mengirim Drawable kepada framework. Metode menyiapkan 
 
 ### Langkah berikutnya
 Audit BigPictureIconManager$updateIcon$1.smali untuk mengetahui proses eksekusi Runnable dan jalur pengiriman Drawable melalui drawableConsumer.
+
+## Audit BigPictureIconManager Runnable — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$updateIcon$1.smali
+
+### Hasil terverifikasi
+1. Class BigPictureIconManager$updateIcon$1 mengimplementasikan java.lang.Runnable.
+2. Memiliki field this$0 untuk menyimpan BigPictureIconManager.
+3. Memiliki field $drawableAndState bertipe Kotlin Pair.
+4. Metode run() mengambil kedua field tersebut.
+5. run() memanggil BigPictureIconManager.access$applyDrawableAndState(manager, pair).
+6. Runnable tidak mengirim Drawable secara langsung; pemrosesan dilanjutkan melalui access$applyDrawableAndState().
+
+### Kesimpulan sementara
+Alur updateIcon telah terpetakan sampai titik eksekusi Runnable. Titik berikutnya yang harus diperiksa adalah access$applyDrawableAndState() untuk menemukan bagaimana Drawable dan state diterapkan serta dikirim kepada drawableConsumer.
+
+### Langkah berikutnya
+Audit implementasi access$applyDrawableAndState() pada BigPictureIconManager.smali.
