@@ -3394,3 +3394,33 @@ Belum ada fitur yang diintegrasikan ke SystemUI asli.
 ### Langkah berikutnya
 Audit classes.dex milik iPhone Duo untuk menemukan kelas, method, controller, dan implementasi fitur sebenarnya.
 
+
+## Audit String dan Descriptor iPhone Duo A10 — 17 Desember 2026
+
+### Temuan terverifikasi
+- Audit `strings SystemUI/classes.dex` menemukan dua kelas utama:
+  - `com/android/systemui/ios/statusbar/IPhoneDuoBatteryView`
+  - `com/android/systemui/ios/statusbar/IPhoneDuoNetworkView`
+- Simbol terkait baterai:
+  - `readBatteryState`
+  - `ensureRainbowShaders`
+  - `mCharging`, `mPrevCharging`
+  - `mRainbowFillShader`, `mRainbowTrackShader`, `mRainbowMatrix`
+  - `iphone_duo_battery_percent`
+  - `iphone_duo_battery_rainbow`
+  - `iphone_duo_charging_anim`
+- Simbol terkait jaringan:
+  - `getSignalStrength`
+  - `calculateSignalLevel`
+  - `getStatusbarWifiRes`
+  - `getWifiLevelRes`
+  - `getWifiNoAvailLevelRes`
+  - `getWifiNoAvailRes`
+- DEX memuat referensi `BATTERY_CHANGED`, `WifiManager`, `WifiInfo`, dan `SignalStrength`.
+- DEX merujuk drawable Wi-Fi dan status jaringan yang sebelumnya ditemukan dalam inventaris.
+- Temuan ini berasal dari string DEX. Implementasi metode, alur pemanggilan, dan dependensi belum diverifikasi.
+
+### Keputusan
+- Belum mengubah SystemUI asli.
+- Audit berikutnya adalah decompile `classes.dex` untuk memeriksa implementasi dua kelas utama.
+
