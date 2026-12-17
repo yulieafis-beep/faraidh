@@ -3949,3 +3949,27 @@ Hasil ini memperkuat dugaan bahwa ketiga kelas merupakan dependensi eksternal ya
 ### Langkah berikutnya
 - Periksa apakah resource XML SystemUI target mereferensikan kelas atau komponen tersebut.
 
+
+## Audit Referensi XML Dependensi — 17 Desember 2026
+
+### Metode
+Pencarian seluruh file XML di direktori `res` SystemUI target terhadap:
+- HideLayout
+- ShowLayout
+- NetworkTrafficSB
+- iphone_duo_status_bar_icon
+
+### Hasil
+Tidak ditemukan kecocokan.
+
+### Kesimpulan
+Keempat nama tersebut tidak ditemukan dalam XML resource SystemUI target. Dikombinasikan dengan audit deklarasi kelas sebelumnya, ketiga kelas pendukung belum teridentifikasi pada SystemUI target.
+
+Belum dapat disimpulkan bahwa dependensi tidak tersedia di seluruh ROM, karena komponen mungkin berada di framework atau aplikasi lain.
+
+### Status
+Tidak ada perubahan pada APK, Smali, maupun resource SystemUI.
+
+### Langkah berikutnya
+Audit pemanggilan dan referensi kelas pendukung di seluruh Smali untuk memastikan tidak ada bentuk dependensi lain yang terlewat.
+
