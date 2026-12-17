@@ -2787,3 +2787,24 @@ SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/r
 
 ### Langkah berikutnya
 Audit class BigPictureIconManager$startLoadingJob$1.smali untuk mengetahui proses pemuatan gambar ketika tampilan notifikasi muncul.
+
+## Audit parsial startLoadingJob$1 — 17 Desember 2026
+
+### File
+SystemUI_decompiled/smali_classes2/com/android/systemui/statusbar/notification/row/BigPictureIconManager$startLoadingJob$1.smali
+
+### Hasil terverifikasi
+1. Coroutine menerima BigPictureIconManager dan Icon sumber.
+2. Mengambil BigPictureStatsManager dari BigPictureIconManager.
+3. Membuat UUID unik untuk proses pemuatan.
+4. Memeriksa apakah UUID sudah ada pada startTimes.
+5. Jika belum ada, mencatat waktu mulai menggunakan System.nanoTime().
+6. Memanggil BigPictureIconManager.access$loadImage() sebagai operasi suspend.
+7. Setelah operasi tersebut selesai, alur yang terlihat memanggil BigPictureStatsManager.onEnd(UUID).
+
+### Batas audit
+Output baru mencakup bagian awal invokeSuspend().
+Penanganan hasil gambar, penerapan Drawable, exception, dan akhir coroutine belum diperiksa.
+
+### Langkah berikutnya
+Lanjutkan pembacaan invokeSuspend() mulai sekitar baris 250 sampai akhir file.
