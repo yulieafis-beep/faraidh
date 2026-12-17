@@ -6331,3 +6331,38 @@ Audit-only. Tidak ada perubahan Smali/XML/resource/APK.
 
 ### Langkah berikutnya
 Audit callback `chipsVisibilityModel` untuk mengetahui bagaimana daftar `OngoingActivityChipsViewModel.chips` dikonversi menjadi `ChipsVisibilityModel`, lalu bagaimana `hasOngoingActivityChips` memperoleh Boolean.
+
+## Audit lanjutan: pembentukan ChipsVisibilityModel
+
+### Callback chipsVisibilityModel
+File:
+`smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/viewmodel/HomeStatusBarViewModelImpl$chipsVisibilityModel$1.smali`
+
+Temuan:
+- Callback mengimplementasikan Function3.
+- Input pertama bertipe `MultipleOngoingActivityChipsModel`.
+- Input kedua bertipe Boolean.
+- Kedua input diteruskan ke konstruktor:
+  `ChipsVisibilityModel(MultipleOngoingActivityChipsModel, boolean)`.
+- Callback tidak menghitung jumlah chip secara langsung; ia membungkus kedua input menjadi model.
+
+### Mapper hasOngoingActivityChips
+File:
+`smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/viewmodel/HomeStatusBarViewModelImpl$special$$inlined$map$1.smali`
+
+Temuan:
+- File merupakan Flow mapper dengan beberapa cabang berdasarkan `$r8$classId`.
+- Cabang memakai inner collector:
+  `HomeStatusBarViewModelImpl$special$$inlined$map$1$2`.
+- Potongan collect saja belum memperlihatkan ekspresi transformasi Boolean untuk `hasOngoingActivityChips`.
+- Belum dapat dipastikan apakah transformasi hanya memeriksa daftar chip kosong atau memiliki kondisi tambahan.
+
+### Kesimpulan sementara
+`chipsVisibilityModel` menggabungkan model chip dan Boolean izin menampilkan ongoing activity chips.
+Hubungan detail antara model tersebut dan Boolean `hasOngoingActivityChips` masih perlu diaudit pada inner mapper.
+
+### Status
+Audit-only. Tidak ada perubahan Smali, XML, resource, atau APK.
+
+### Langkah berikutnya
+Audit `special$$inlined$map$1$2.smali` dan lokasi pembuatan mapper untuk memastikan cabang yang menghasilkan `hasOngoingActivityChips`.
