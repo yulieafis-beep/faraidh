@@ -6111,3 +6111,19 @@ Temuan terverifikasi:
 
 Kesimpulan:
 Jalur BatteryBarController pada Home Status Bar diteruskan ke coroutine $12$1. Audit berikutnya harus memeriksa class tersebut sebelum menarik kesimpulan tentang implementasi battery bar.
+
+## Audit HomeStatusBarViewBinderImpl $bind$1$1$12$1
+
+File:
+smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl$bind$1$1$12$1.smali
+
+Temuan terverifikasi:
+- Memiliki field $batteryBar bertipe Infinity BatteryBarController.
+- Memiliki field $notificationIconsArea bertipe android.view.View.
+- Memiliki field $leftLogo bertipe Infinity LogoImage.
+- Coroutine memanggil HomeStatusBarViewBinderImpl.access$adjustVisibility().
+- Pemanggilan tersebut menerima notificationIconsArea dan batteryBar sebagai argumen View.
+- Pemanggilan ketiga juga meneruskan objek lain yang perlu dikonfirmasi pemetaannya.
+
+Kesimpulan:
+BatteryBarController masuk ke jalur pengaturan visibilitas Home Status Bar melalui access$adjustVisibility(). Implementasi method tersebut dan hierarki kelas BatteryBarController belum diperiksa.
