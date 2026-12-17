@@ -3571,3 +3571,53 @@ IPhoneDuoBatteryView merupakan custom View mandiri dengan mekanisme gambar dan a
 ### Langkah berikutnya
 Mulai audit `IPhoneDuoNetworkView.java` dari bagian awal.
 
+
+## Audit IPhoneDuoNetworkView — Bagian 1 — 17 Desember 2026
+
+### Identitas kelas
+- Package: `com.android.systemui.ios.statusbar`
+- Parent: `android.view.View`
+- Implements:
+  - `Runnable`
+  - `DarkIconDispatcher.DarkReceiver`
+
+### API Android yang diimpor
+- ConnectivityManager
+- Network
+- NetworkCapabilities
+- WifiManager
+- SignalStrength
+- TelephonyManager
+- DarkIconDispatcher
+
+### Komponen indikator
+- Wi-Fi dengan level 0–4.
+- Wi-Fi tanpa jaringan tersedia.
+- Mode pesawat.
+- LTE dan LTE+.
+- 4G dan 4G+.
+- Empat titik indikator sinyal.
+
+### Temuan implementasi
+- Menggambar ikon menggunakan Canvas dan Drawable.
+- Drawable diberi tint melalui PorterDuff.Mode.SRC_IN.
+- Drawable pesawat dan ikon tengah menggunakan cache.
+- Transisi ikon tengah menggunakan batas 28 tick.
+- Animasi empat titik memakai penghitung 38 tick.
+- `getCenterDrawableRes()` memilih ikon berdasarkan Wi-Fi, kondisi jaringan, mode pesawat, serta jenis jaringan seluler.
+- Nama resource yang dicari secara dinamis antara lain:
+  - `ic_4g_plus_mobiledata`
+  - `ic_lte_plus_mobiledata`
+  - `ic_4g_mobiledata`
+  - `ic_lte_mobiledata`
+
+### Batas kesimpulan
+- Belum diketahui implementasi lengkap pengambilan level sinyal.
+- Belum diketahui pemantauan perubahan konektivitas.
+- Belum diketahui mekanisme polling dan siklus hidup Runnable.
+- Belum diperiksa seluruh resource yang dibutuhkan.
+- Belum ada perubahan pada SystemUI asli.
+
+### Langkah berikutnya
+- Lanjutkan audit `IPhoneDuoNetworkView.java` mulai sekitar baris 281.
+
