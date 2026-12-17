@@ -2446,3 +2446,27 @@ Proses JADX di Termux mengalami proses terbunuh/stall ketika mendekompilasi inte
 
 ### Status
 Menunggu hasil ekstraksi classes5.dex. Belum ada dekompilasi cloud yang dijalankan.
+
+## Hasil Ekstraksi Framework DEX — 17 Desember 2026
+
+### Hasil terverifikasi
+- Ekstraksi classes5.dex dari /system/framework/framework.jar berhasil.
+- File hasil: ~/yuli-bar/framework-audit/classes5.dex
+- Ukuran: 9.5 MB
+- SHA-256:
+  2165a19776d6187ce7c370c25a3a32e1514302083313ace16595a15356b8fe97
+
+### Keputusan
+- Tidak menjalankan JADX di perangkat karena percobaan sebelumnya menyebabkan proses terbunuh/stall.
+- Dekomplikasi akan dipindahkan ke GitHub Actions melalui repository privat fw-bungul.
+- Jangan mengunggah DEX ke repository publik faraidh.
+
+### Langkah berikutnya
+Unggah classes5.dex ke repository privat:
+https://github.com/yulieafis-beep/fw-bungul
+
+Setelah itu siapkan workflow GitHub Actions untuk audit kelas:
+- com.android.internal.widget.NotificationIconManager
+- com.android.internal.widget.NotificationDrawableConsumer
+
+Status: ekstraksi berhasil; unggah dan dekompilasi cloud belum dilakukan.
