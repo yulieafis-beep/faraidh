@@ -5893,3 +5893,28 @@ Temuan terverifikasi:
 
 Langkah berikutnya:
 Audit penggunaan field `StatusBarRootFactory` pada `StatusBarRootFactory$$ExternalSyntheticLambda0` dan jalur pembentukan `StatusBarRoot`.
+
+## Audit StatusBarRootFactory Lambda — 17 Desember 2026
+
+File:
+`smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/composable/StatusBarRootFactory$$ExternalSyntheticLambda0.smali`
+
+Temuan terverifikasi:
+- Lambda memiliki field:
+  - `f$0`: ViewGroup
+  - `f$1`: StatusBarRootFactory
+  - `f$2`: StatusBarInitializerImpl$$ExternalSyntheticLambda0
+- Pada method `invoke`, lambda mengambil dependency dari `StatusBarRootFactory`.
+- Field `homeStatusBarViewModelFactory` dibaca dari factory.
+- Field `homeStatusBarViewBinder` dibaca dari factory.
+- Dependency tersebut diteruskan ke fungsi:
+  `StatusBarRootKt.StatusBarRoot(...)`.
+- Fungsi tersebut juga menerima notification binder, icon view store factory, clock factory, dark/tinted icon manager factory, headline, icon controller, DarkIconDispatcher, event animation interactor, AxDynamicBarChipViewModel, MediaHierarchyManager, dan ShadeInteractor.
+
+Kesimpulan:
+- Jalur dependency HomeStatusBarViewBinder menuju fungsi Compose StatusBarRoot telah terkonfirmasi.
+- Ini belum membuktikan bagaimana baterai Home dirender atau apakah UnifiedBatteryViewBinder digunakan pada Home.
+- Belum ada perubahan Smali atau resource.
+
+Langkah berikutnya:
+Audit pemetaan parameter dan pemanggilan HomeStatusBarViewBinder di StatusBarRootKt untuk memastikan titik binding yang tepat.
