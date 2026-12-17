@@ -3244,3 +3244,19 @@ DEX yang mendefinisikan android.graphics.drawable.Icon belum dipastikan.
 ### Langkah berikutnya
 Periksa ketersediaan alat dexdump atau baksmali untuk mengidentifikasi deklarasi kelas pada DEX framework.
 
+
+## Pemeriksaan tool DEX Termux — 17 Desember 2026
+
+### Hasil
+- JADX 1.5.7 tersedia di Termux.
+- dexdump tidak tersedia.
+- baksmali tidak tersedia.
+- smali tidak tersedia.
+
+### Keputusan
+Gunakan JADX yang sudah terpasang sebagai alat utama untuk melanjutkan pemeriksaan kelas android.graphics.drawable.Icon.
+Hindari instalasi tool tambahan dan dekompilasi seluruh framework jika pemeriksaan kelas spesifik memungkinkan.
+
+### Langkah berikutnya
+Periksa opsi JADX untuk dekompilasi kelas spesifik dan tentukan metode paling ringan untuk memperoleh deklarasi konstanta Icon.
+
