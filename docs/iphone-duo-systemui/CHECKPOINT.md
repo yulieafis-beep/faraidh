@@ -6054,3 +6054,26 @@ Belum ada perubahan Smali atau resource.
 
 Langkah berikutnya:
 Audit coroutine HomeStatusBarViewBinderImpl$bind$1 untuk mengetahui penggunaan $batteryView dan $batteryBar.
+
+## Audit HomeStatusBarViewBinderImpl$bind$1
+
+File:
+`smali_classes2/com/android/systemui/statusbar/pipeline/shared/ui/binder/HomeStatusBarViewBinderImpl$bind$1.smali`
+
+Temuan terverifikasi:
+- Field `$batteryView` bertipe `android.view.View`.
+- Field `$batteryBar` bertipe `com.android.systemui.infinity.batterybar.BatteryBarController`.
+- Constructor menyimpan kedua parameter secara terpisah:
+  - p4 ke `$batteryView`
+  - p12 ke `$batteryBar`
+- Coroutine membaca kedua field tersebut secara terpisah.
+- Keduanya diteruskan ke constructor:
+  `HomeStatusBarViewBinderImpl$bind$1$1`.
+
+Kesimpulan:
+Pemisahan battery_composable_view dan battery_bar berlanjut hingga coroutine tahap berikutnya. Tipe aktual battery_composable_view belum terbukti sebagai ComposeView. Penggunaan fungsional keduanya masih perlu diaudit di coroutine `$bind$1$1`.
+
+Belum ada perubahan Smali atau resource.
+
+Langkah berikutnya:
+Audit penggunaan `$batteryView` dan `$batteryBar` di HomeStatusBarViewBinderImpl$bind$1$1.smali.
