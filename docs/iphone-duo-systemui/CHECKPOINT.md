@@ -7039,3 +7039,21 @@ Kesimpulan sementara:
 `stat_sys_airplane_mode` menjadi kandidat awal paling relevan untuk ikon status bar karena ukuran intrinsiknya 18x16dp. Kesetaraan visual dengan resource iPhone Duo `ic_statusbar_airplane` belum diverifikasi. Belum ada resource yang diubah atau APK yang dibangun.
 
 Audit berikutnya: bandingkan XML/path resource airplane iPhone Duo dengan kandidat Infinity X sebelum menetapkan pemetaan resource.
+
+## AUDIT PERBANDINGAN BENTUK IKON AIRPLANE
+
+Perbandingan langsung:
+- Referensi iPhone Duo: `ic_statusbar_airplane.xml`
+- Kandidat Infinity X: `stat_sys_airplane_mode.xml`
+
+Hasil:
+- iPhone Duo menggunakan VectorDrawable 18x18dp dengan viewport 56x56.
+- Bentuk pesawat iPhone Duo menghadap ke kanan dengan sayap membentang horizontal.
+- Infinity X `stat_sys_airplane_mode` menggunakan VectorDrawable 18x16dp dengan viewport 18x16.
+- Bentuk pesawat Infinity X menghadap ke atas dan memiliki siluet berbeda.
+
+Kesimpulan:
+`stat_sys_airplane_mode` tidak setara secara visual dan tidak cocok sebagai pengganti langsung ikon airplane iPhone Duo.
+
+Keputusan sementara:
+Pertahankan path VectorDrawable referensi iPhone Duo sebagai kandidat resource baru khusus. Jangan menimpa resource airplane bawaan Infinity X. Implementasi dan pengujian tint/ukuran belum dilakukan.
