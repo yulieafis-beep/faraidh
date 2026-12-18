@@ -6937,3 +6937,38 @@ Keempat drawable valid sebagai kandidat pengganti empat resource 4G/LTE yang tid
 
 STATUS:
 Kandidat ditemukan dan struktur XML telah diperiksa. Belum ada keputusan untuk mengganti resource atau mengubah kode NetworkView. Pemeriksaan cara pemanggilan drawable dan perilaku tint masih diperlukan.
+
+## AUDIT — PEMANGGILAN DAN RENDER IKON 4G/LTE NETWORKVIEW (18 DESEMBER 2026)
+
+Pemeriksaan `IPhoneDuoNetworkView.java` membuktikan:
+
+1. `getCenterDrawableRes()` mencari empat resource secara dinamis melalui `getResId()`:
+   - `ic_4g_mobiledata`
+   - `ic_4g_plus_mobiledata`
+   - `ic_lte_mobiledata`
+   - `ic_lte_plus_mobiledata`
+
+2. `getResId()` menggunakan:
+   `Resources.getIdentifier(name, "drawable", "com.android.systemui")`.
+
+3. `drawSingleCenterIcon()`:
+   - mengambil drawable dengan `getContext().getDrawable(resId)`;
+   - menjalankan `mutate()`;
+   - menerapkan `mTint` melalui `PorterDuff.Mode.SRC_IN`;
+   - menerapkan alpha sesuai progres animasi;
+   - menetapkan bounds berdasarkan geometri `mS`, bukan ukuran intrinsik drawable;
+   - menggambar drawable ke Canvas.
+
+4. Keempat kandidat resource Infinity X ditemukan dengan akhiran `_updated`, sehingga nama tersebut tidak cocok langsung dengan nama yang dicari NetworkView.
+
+PEMETAAN KANDIDAT:
+- `ic_4g_mobiledata` -> `ic_4g_mobiledata_updated`
+- `ic_4g_plus_mobiledata` -> `ic_4g_plus_mobiledata_updated`
+- `ic_lte_mobiledata` -> `ic_lte_mobiledata_updated`
+- `ic_lte_plus_mobiledata` -> `ic_lte_plus_mobiledata_updated`
+
+KESIMPULAN:
+Perbedaan nama resource merupakan hambatan integrasi yang teridentifikasi. Ukuran intrinsik bukan hambatan utama karena NetworkView menentukan bounds sendiri. Mekanisme tint juga diterapkan saat menggambar.
+
+BELUM DILAKUKAN:
+Tidak ada perubahan XML, Java, Smali, resource ID, atau APK. Strategi implementasi pemetaan nama belum diputuskan.
