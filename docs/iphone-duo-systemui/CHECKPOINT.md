@@ -6907,3 +6907,33 @@ Kesimpulan:
 - Belum ada perubahan APK.
 - Jangan membuat drawable baru sebelum pemeriksaan kandidat selesai.
 
+
+## AUDIT LANJUTAN — KOMPATIBILITAS XML IKON 4G/LTE (18 DESEMBER 2026)
+
+Empat kandidat drawable target telah diperiksa langsung:
+
+- `ic_4g_mobiledata_updated.xml`
+  - VectorDrawable, ukuran 19 x 13.309998 dp.
+  - Viewport 14.88 x 10.42.
+  - Satu path, fillColor `#000`.
+
+- `ic_4g_plus_mobiledata_updated.xml`
+  - VectorDrawable, ukuran 23 x 12.5 dp.
+  - Viewport 19.17 x 10.42.
+  - Dua path: ikon 4G dan tanda plus, fillColor `#000`.
+
+- `ic_lte_mobiledata_updated.xml`
+  - VectorDrawable, ukuran 20 x 11.919983 dp.
+  - Viewport 17.2 x 10.25.
+  - Satu path, fillColor `#000`.
+
+- `ic_lte_plus_mobiledata_updated.xml`
+  - VectorDrawable, ukuran 25 x 11.849976 dp.
+  - Viewport 21.63 x 10.25.
+  - Dua path: ikon LTE dan tanda plus, fillColor `#000`.
+
+KESIMPULAN:
+Keempat drawable valid sebagai kandidat pengganti empat resource 4G/LTE yang tidak tersedia di bundle referensi. Ukuran intrinsik dan viewport berbeda-beda; tidak boleh diasumsikan memiliki ukuran visual identik. Warna path hitam juga belum membuktikan kompatibilitas dengan mekanisme tint/dark mode SystemUI.
+
+STATUS:
+Kandidat ditemukan dan struktur XML telah diperiksa. Belum ada keputusan untuk mengganti resource atau mengubah kode NetworkView. Pemeriksaan cara pemanggilan drawable dan perilaku tint masih diperlukan.
