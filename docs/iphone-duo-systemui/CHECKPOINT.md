@@ -6807,3 +6807,21 @@ Periksa HomeStatusBarIconBlockListBinder dan pemanggil bind() untuk memastikan h
 
 ### Langkah berikutnya
 Periksa HomeStatusBarIconBlockListBinder dan pemanggil bind() untuk memastikan hubungan binder dengan layout status bar.
+
+## Audit HomeStatusBarIconBlockListBinder dan Caller — 18 Desember 2026
+
+### Hasil pemeriksaan
+- `HomeStatusBarIconBlockListBinder.bind()` menerima empat parameter: `StatusIconContainer`, `DarkIconManager`, `Flow`, dan `StatusBarIconController`.
+- Binder membuat coroutine lambda `HomeStatusBarIconBlockListBinder$bind$1`, lalu menjalankannya melalui `RepeatWhenAttachedKt.repeatWhenAttached$default()` dengan `StatusIconContainer` sebagai View pemilik lifecycle.
+- Pada `StatusBarRootKt$$ExternalSyntheticLambda3`, caller mengambil View melalui `requireViewById(0x7f0b08c4)` dan melakukan cast ke `StatusIconContainer`.
+- Caller mengambil `iconBlockList` dari `HomeStatusBarViewModelImpl`, membuat `DarkIconManager` untuk lokasi `StatusBarLocation.HOME`, lalu memanggil binder dengan Flow dan `StatusBarIconController`.
+- Ini membuktikan bahwa `StatusIconContainer` terikat pada pengelolaan ikon status bar, block list, dan lifecycle View SystemUI.
+
+### Keputusan sementara integrasi iPhone Duo
+- Jangan menambahkan BatteryView atau NetworkView iPhone Duo sebagai child langsung `StatusIconContainer`.
+- Pertahankan pengelolaan ikon bawaan SystemUI dan Infinity X.
+- Container khusus iPhone Duo masih perlu ditentukan melalui audit lanjutan pada struktur `StatusBarRoot` dan layout `status_bar.xml`.
+- ID `0x7f0b08c4` belum dipetakan ke nama resource pada audit ini; jangan menyimpulkan nama View hanya dari ID tersebut.
+
+### Status
+Audit binder dan caller selesai. Belum ada perubahan APK.
