@@ -7020,3 +7020,22 @@ KESIMPULAN SEMENTARA:
 Kecocokan resource Wi-Fi dan airplane belum dapat dipastikan. Jangan menyatakan resource hilang dari APK dan jangan membuat pengganti sebelum pencarian lintas direktori dan format selesai.
 
 BELUM ADA MODIFIKASI RESOURCE ATAU KODE.
+
+## AUDIT KANDIDAT RESOURCE AIRPLANE INFINITY X
+
+Pencarian seluruh direktori `res` menemukan kandidat:
+- `res/drawable/ic_statusbar_airplanemode.xml`
+- `res/drawable/stat_sys_airplane_mode.xml`
+- `res/drawable/vd_airplane.xml`
+- `res/drawable/ic_lock_airplane_mode_enabled.xml`
+
+Pemeriksaan XML:
+- `ic_statusbar_airplanemode`: VectorDrawable 24x24dp, memakai tint `?android:colorControlNormal`.
+- `stat_sys_airplane_mode`: VectorDrawable 18x16dp, tanpa tint bawaan, path pesawat berwarna hitam.
+- `vd_airplane`: VectorDrawable 24x24dp dengan transformasi group.
+- `ic_lock_airplane_mode_enabled`: VectorDrawable 24x24dp, ikon pesawat untuk konteks lock.
+
+Kesimpulan sementara:
+`stat_sys_airplane_mode` menjadi kandidat awal paling relevan untuk ikon status bar karena ukuran intrinsiknya 18x16dp. Kesetaraan visual dengan resource iPhone Duo `ic_statusbar_airplane` belum diverifikasi. Belum ada resource yang diubah atau APK yang dibangun.
+
+Audit berikutnya: bandingkan XML/path resource airplane iPhone Duo dengan kandidat Infinity X sebelum menetapkan pemetaan resource.
