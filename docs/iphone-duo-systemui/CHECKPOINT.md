@@ -6825,3 +6825,39 @@ Periksa HomeStatusBarIconBlockListBinder dan pemanggil bind() untuk memastikan h
 
 ### Status
 Audit binder dan caller selesai. Belum ada perubahan APK.
+
+## Audit Logika IPhoneDuoNetworkView — 18 Desember 2026
+
+### Sumber data
+- Menggunakan ConnectivityManager.getActiveNetwork() dan getNetworkCapabilities() untuk mengetahui jaringan aktif.
+- NetworkCapabilities.hasCapability(16) digunakan untuk mendeteksi kondisi jaringan tanpa akses internet.
+- Transport Wi-Fi menggunakan WifiManager.getConnectionInfo().getRssi() dan calculateSignalLevel() untuk menghasilkan level 0–4.
+- Transport seluler menggunakan TelephonyManager.getDataNetworkType() dan getSignalStrength().
+- Tipe jaringan 19 diperlakukan sebagai indikator 4G+.
+- Settings.Global.airplane_mode_on membaca mode pesawat.
+- Settings.System.show_fourg_icon menentukan pemilihan ikon 4G atau LTE.
+- Pembacaan jaringan dibungkus try/catch Throwable.
+
+### Logika tampilan
+- Ikon tengah dipilih berdasarkan Wi-Fi, data seluler, mode pesawat, dan kondisi tidak ada internet.
+- Indikator bawah berupa empat titik dengan level 0–4.
+- Ikon tengah dan mode bawah menggunakan transisi 28 langkah.
+- Animasi titik sinyal menggunakan 38 langkah.
+- Drawable dicari secara dinamis melalui Resources.getIdentifier() dengan package com.android.systemui.
+- Drawable diberi tint melalui PorterDuff.Mode.SRC_IN.
+
+### Lifecycle dan pembaruan
+- onAttachedToWindow mendaftarkan DarkIconDispatcher.DarkReceiver, memperbarui tint, dan memulai Runnable.
+- onDetachedFromWindow menghapus callback dan melepas DarkIconDispatcher receiver.
+- onDarkChanged memperbarui tint dan menginvalidasi View.
+- onMeasure menghasilkan ukuran persegi berdasarkan ukuran tinggi; fallback 24 dp.
+- Runnable memperbarui animasi setiap 16 ms selama transisi dan menjadwalkan polling 400 ms saat idle.
+- Saat animasi berjalan, pembacaan jaringan dibatasi melalui pollCounter; saat idle, status jaringan dibaca setiap siklus 400 ms.
+
+### Catatan kompatibilitas
+- WifiManager.getConnectionInfo(), TelephonyManager.getSignalStrength(), dan getDataNetworkType() perlu diverifikasi terhadap API 37 dan implementasi Android 17 target.
+- Perlu memeriksa keberadaan seluruh drawable yang dicari secara dinamis.
+- Belum ada perubahan pada SystemUI.apk.
+
+### Kesimpulan
+IPhoneDuoNetworkView merupakan custom View mandiri yang menggambar indikator jaringan gabungan, mengelola polling dan animasi sendiri, serta mengikuti tint DarkIconDispatcher. Integrasi harus mempertahankan lifecycle, ukuran, dan mekanisme pembaruan tersebut.
