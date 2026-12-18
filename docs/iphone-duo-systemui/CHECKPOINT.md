@@ -6972,3 +6972,29 @@ Perbedaan nama resource merupakan hambatan integrasi yang teridentifikasi. Ukura
 
 BELUM DILAKUKAN:
 Tidak ada perubahan XML, Java, Smali, resource ID, atau APK. Strategi implementasi pemetaan nama belum diputuskan.
+
+## AUDIT — CACHE DRAWABLE DAN RESOURCE NETWORKVIEW (18 DESEMBER 2026)
+
+Pemeriksaan `IPhoneDuoNetworkView.java`:
+
+1. Cache resource 4G/LTE:
+   - `mRes4g`
+   - `mRes4gPlus`
+   - `mResLte`
+   - `mResLtePlus`
+
+2. Setiap cache ID diperiksa dengan kondisi `!= 0`. Jika masih nol, `getResId()` dipanggil kembali dan hasilnya disimpan.
+
+3. `drawSingleCenterIcon()` menggunakan dua cache drawable:
+   - `mCachedCenterDrawable` dan `mCachedCenterRes`
+   - `mCachedPrevCenterDrawable` dan `mCachedPrevCenterRes`
+
+4. Jika resource ID nol atau `getDrawable()` menghasilkan null, proses menggambar dilewati. Tidak ditemukan fallback otomatis untuk empat ikon 4G/LTE pada jalur ini.
+
+KESIMPULAN:
+Resource yang tidak ditemukan dapat menyebabkan ikon tengah tidak tampil, tetapi jalur yang diperiksa melewati proses menggambar ketika ID nol atau drawable null. Cache ID nol akan dicoba kembali pada pemanggilan selanjutnya.
+
+ARAH IMPLEMENTASI:
+Pertahankan mekanisme cache. Pastikan nama resource yang diminta NetworkView tersedia melalui pemetaan nama atau resource alias yang kompatibel.
+
+BELUM ADA MODIFIKASI KODE ATAU RESOURCE.
