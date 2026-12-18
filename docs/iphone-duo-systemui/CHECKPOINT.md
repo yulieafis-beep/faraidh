@@ -6739,3 +6739,35 @@ Kesimpulan ini berlaku untuk referensi yang ditemukan oleh pencarian teks pada d
 
 ### Langkah berikutnya
 Tutup audit konsumen AppVisibilityModel dan lanjutkan penetapan titik integrasi BatteryView dan NetworkView iPhone Duo pada struktur SystemUI asli, dengan mempertahankan komponen bawaan Infinity X.
+
+## Audit Struktur Layout Status Bar untuk Integrasi iPhone Duo — 18 Desember 2026
+
+### Temuan dari XML asli
+
+1. `res/layout/status_bar.xml` menggunakan `PhoneStatusBarView` sebagai root.
+2. `status_bar_end_side_content` menampung:
+   - `network_traffic_holder`
+   - `user_switcher_container`
+   - include `system_icons`
+   - `statusbar_logo_right`
+3. `res/layout/system_icons.xml` memiliki root `LinearLayout` dengan ID `system_icons`.
+4. Di dalam `system_icons` terdapat `StatusIconContainer` dengan ID `statusIcons` dan `right_clock_layout` yang berisi `clock_right`.
+5. `BatteryBarController` dengan ID `battery_bar` berada langsung di dalam `PhoneStatusBarView`, di luar `system_icons`.
+6. Sisi kiri status bar memiliki `status_bar_start_side_content`, logo Infinity X, jam kiri, serta `start_side_notif_and_chip_container`.
+7. Area tengah menggunakan `centered_area` dan `clock_center`.
+
+### Kesimpulan sementara
+
+- `system_icons` dan `StatusIconContainer` harus dipertahankan.
+- `BatteryBarController` harus dipertahankan karena merupakan komponen Infinity X yang terpisah dari wadah ikon.
+- Area kanan (`status_bar_end_side_content`) merupakan kandidat lokasi integrasi tampilan iPhone Duo.
+- Belum ditetapkan apakah wadah iPhone Duo akan ditempatkan di dalam atau di luar `system_icons`. Keputusan final menunggu audit binder, pengelolaan ikon, dan urutan layout.
+
+### Status
+- [x] Struktur `system_icons.xml` diperiksa.
+- [x] Struktur utama `status_bar.xml` diperiksa.
+- [x] Posisi komponen Infinity X teridentifikasi.
+- [ ] Titik integrasi final belum ditetapkan.
+
+### Langkah berikutnya
+Audit binding dan pengelolaan visibilitas `system_icons` serta `StatusIconContainer` untuk menentukan titik pemasangan yang aman tanpa mengganggu ikon sistem dan fitur Infinity X.
