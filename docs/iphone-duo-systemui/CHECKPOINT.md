@@ -6878,3 +6878,32 @@ Temuan tambahan:
 
 Status: audit dasar BatteryView sudah pernah dilakukan pada 17 Desember. Pemeriksaan 18 Desember hanya melengkapi bagian yang sebelumnya belum tuntas. Tidak ada perubahan APK.
 
+
+## AUDIT SELISIH DRAWABLE NETWORKVIEW — HASIL SYSTEMUI TARGET (18 DESEMBER 2026)
+
+Hasil pencocokan 18 nama drawable yang diminta IPhoneDuoNetworkView:
+- 14 drawable Wi-Fi, airplane, dan no-internet tersedia pada paket referensi.
+- 4 drawable 4G/LTE tidak tersedia pada paket referensi:
+  - ic_4g_mobiledata
+  - ic_4g_plus_mobiledata
+  - ic_lte_mobiledata
+  - ic_lte_plus_mobiledata
+
+Pemeriksaan SystemUI target Project Infinity X menemukan kandidat:
+- ic_4g_mobiledata_updated
+- ic_4g_plus_mobiledata_updated
+- ic_lte_mobiledata_updated
+- ic_lte_plus_mobiledata_updated
+
+Keempat kandidat berada di res/drawable dan tercatat di res/values/public.xml:
+- ic_4g_mobiledata_updated: 0x7f08053b
+- ic_4g_plus_mobiledata_updated: 0x7f08053d
+- ic_lte_mobiledata_updated: 0x7f080715
+- ic_lte_plus_mobiledata_updated: 0x7f080717
+
+Kesimpulan:
+- Kandidat pengganti untuk keempat ikon jaringan seluler sudah ditemukan pada SystemUI target.
+- Kesetaraan visual, ukuran, dan kecocokan tampilan dengan referensi iPhone Duo belum diverifikasi.
+- Belum ada perubahan APK.
+- Jangan membuat drawable baru sebelum pemeriksaan kandidat selesai.
+
