@@ -7057,3 +7057,49 @@ Kesimpulan:
 
 Keputusan sementara:
 Pertahankan path VectorDrawable referensi iPhone Duo sebagai kandidat resource baru khusus. Jangan menimpa resource airplane bawaan Infinity X. Implementasi dan pengujian tint/ukuran belum dilakukan.
+
+## AUDIT INVENTARIS RESOURCE WI-FI INFINITY X
+
+Pencarian dilakukan pada seluruh direktori `res`, tidak terbatas pada `res/drawable` atau format XML.
+
+Resource yang ditemukan:
+
+Kandidat level Wi-Fi:
+- `ic_wifi_0.xml`
+- `ic_wifi_1.xml`
+- `ic_wifi_2.xml`
+- `ic_wifi_3.xml`
+- `ic_wifi_24.xml`
+- `ic_wifi_0_error.xml`
+- `ic_wifi_1_error.xml`
+- `ic_wifi_2_error.xml`
+
+Kandidat status dan konektivitas:
+- `ic_statusbar_wifi.xml`
+- `ic_wifi_off.xml`
+- `ic_wifi_off_24.xml`
+- `ic_wifi_connecting.xml`
+- `ic_qs_wifi_disconnected.xml`
+- `ic_qs_no_internet_available.xml`
+- `ic_qs_no_internet_unavailable.xml`
+- `ic_signal_strength_zero_bar_no_internet.xml`
+- `vd_wifi.xml`
+- `vd_wifi_connect.xml`
+
+Resource tambahan:
+- `ic_wifi_standard_4.xml`
+- `ic_wifi_standard_5.xml`
+- `ic_wifi_standard_6.xml`
+- `ic_wifi_standard_7.xml`
+- `ic_carrier_wifi_updated.xml`
+- `ic_statusbar_vowifi_tuner.xml`
+- `ic_stat_vowifi.png`
+- `ic_nk_vowifi.png`
+- `ic_nk_vowifi1.png`
+- `ic_nk_vowifi12.png`
+- `ic_nk_vowifi2.png`
+
+Kesimpulan:
+Infinity X memiliki sejumlah kandidat ikon Wi-Fi, termasuk ikon level, error, disconnected, dan status bar. Fungsi visual dan kecocokan masing-masing dengan iPhone Duo belum diverifikasi. Belum ada resource yang diubah.
+
+Audit selanjutnya: periksa XML kandidat `ic_wifi_0` sampai `ic_wifi_3`, varian error, dan `ic_statusbar_wifi` untuk menentukan pemetaan level.
