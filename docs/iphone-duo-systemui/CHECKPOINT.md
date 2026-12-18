@@ -6998,3 +6998,25 @@ ARAH IMPLEMENTASI:
 Pertahankan mekanisme cache. Pastikan nama resource yang diminta NetworkView tersedia melalui pemetaan nama atau resource alias yang kompatibel.
 
 BELUM ADA MODIFIKASI KODE ATAU RESOURCE.
+
+## AUDIT — PEMERIKSAAN AWAL RESOURCE WI-FI / AIRPLANE TARGET (18 DESEMBER 2026)
+
+Pemeriksaan keberadaan file XML pada `res/drawable/` menghasilkan:
+
+ADA:
+- `ic_statusbar_wifi.xml`
+
+TIDAK DITEMUKAN SEBAGAI XML DI LOKASI TERSEBUT:
+- `ic_statusbar_airplane`
+- `ic_no_internet_available`
+- `ic_statusbar_wifi_signal_0` sampai `_4`
+- `ic_wifi_signal_0_no_available` sampai `_4_no_available`
+- `ic_wifi_signal_no_available`
+
+BATASAN AUDIT:
+Pemeriksaan ini hanya memeriksa file XML pada direktori `res/drawable/`. Belum memeriksa format PNG/WebP, direktori `drawable-*`, maupun pemetaan nama resource pada `public.xml`.
+
+KESIMPULAN SEMENTARA:
+Kecocokan resource Wi-Fi dan airplane belum dapat dipastikan. Jangan menyatakan resource hilang dari APK dan jangan membuat pengganti sebelum pencarian lintas direktori dan format selesai.
+
+BELUM ADA MODIFIKASI RESOURCE ATAU KODE.
