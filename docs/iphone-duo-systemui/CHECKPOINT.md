@@ -6861,3 +6861,20 @@ Audit binder dan caller selesai. Belum ada perubahan APK.
 
 ### Kesimpulan
 IPhoneDuoNetworkView merupakan custom View mandiri yang menggambar indikator jaringan gabungan, mengelola polling dan animasi sendiri, serta mengikuti tint DarkIconDispatcher. Integrasi harus mempertahankan lifecycle, ukuran, dan mekanisme pembaruan tersebut.
+
+## AUDIT LANJUTAN — IPhoneDuoBatteryView (18 Desember 2026)
+
+Melengkapi audit BatteryView sebelumnya, bukan mengulang audit dari awal.
+
+Temuan tambahan:
+- `run()` membaca ulang status baterai setiap 125 siklus.
+- Interval Runnable sekitar 24 ms ketika animasi charging aktif dan 250 ms ketika animasi tidak aktif.
+- Perkiraan interval pembacaan baterai: 3 detik saat animasi aktif dan 31,25 detik saat idle.
+- `onMeasure()` menghasilkan ukuran persegi berdasarkan tinggi, dengan fallback 24 dp.
+- `onAttachedToWindow()` memulai Runnable dan mendaftarkan DarkReceiver.
+- `onDetachedFromWindow()` menghapus callback Runnable dan melepas DarkReceiver.
+- `onDraw()` memperbarui geometri ring, menggambar ring, lalu menggambar label.
+- Tidak ditemukan pendaftaran BroadcastReceiver baterai permanen; status diperoleh melalui sticky broadcast saat polling.
+
+Status: audit dasar BatteryView sudah pernah dilakukan pada 17 Desember. Pemeriksaan 18 Desember hanya melengkapi bagian yang sebelumnya belum tuntas. Tidak ada perubahan APK.
+
