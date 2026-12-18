@@ -6771,3 +6771,21 @@ Tutup audit konsumen AppVisibilityModel dan lanjutkan penetapan titik integrasi 
 
 ### Langkah berikutnya
 Audit binding dan pengelolaan visibilitas `system_icons` serta `StatusIconContainer` untuk menentukan titik pemasangan yang aman tanpa mengganggu ikon sistem dan fitur Infinity X.
+
+## Audit StatusIconContainer dan Pengelolaan Ikon — 18 Desember 2026
+
+### Temuan terverifikasi
+1. Dagger menyediakan instance StatusIconContainer melalui providesStatusIconContainerProvider.
+2. HomeStatusBarIconBlockListBinder.bind() menerima StatusIconContainer, DarkIconManager, Flow, dan StatusBarIconController.
+3. StatusIconContainer mengelola layout ikon, pembatasan ikon, overflow, jarak, dan animasi.
+4. ShadeHeaderController juga menggunakan StatusIconContainer untuk kebutuhan Quick Settings.
+5. IconManager memiliki jalur pembuatan dan pengelolaan StatusIconContainer.
+
+### Kesimpulan sementara
+- StatusIconContainer harus dipertahankan sebagai pengelola ikon sistem.
+- BatteryView dan NetworkView iPhone Duo sebaiknya tidak ditambahkan sebagai anak langsung StatusIconContainer.
+- Wadah khusus terpisah menjadi kandidat integrasi yang lebih aman.
+- Posisi final belum diputuskan sebelum jalur binder dan pengelolaan layout diperiksa lebih lanjut.
+
+### Langkah berikutnya
+Periksa HomeStatusBarIconBlockListBinder dan pemanggil bind() untuk memastikan hubungan binder dengan layout status bar.
