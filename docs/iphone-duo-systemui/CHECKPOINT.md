@@ -6711,3 +6711,31 @@ Batas kesimpulan:
 
 Status: audit initial visibility check selesai.
 Langkah berikutnya: audit konsumen AppVisibilityModel lainnya untuk memetakan dampak visibility pada fitur SystemUI lain.
+
+## Audit Konsumen AppVisibilityModel — 18 Desember 2026
+
+### Konteks
+Audit pencarian seluruh referensi AppVisibilityModel pada direktori smali dan smali_classes* SystemUI hasil dekompilasi.
+
+### Temuan terverifikasi
+1. AppVisibilityModel.smali berisi definisi model, constructor, equality/hashCode, getter/toString, serta akses field internal.
+2. ActivityManagerRepositoryImpl.smali dan ActivityManagerRepositoryImpl$createAppVisibilityFlow$1.smali merupakan jalur pembentukan dan pembaruan AppVisibilityModel.
+3. Satu konsumen eksternal ditemukan:
+   smali_classes2/com/android/systemui/statusbar/chips/notification/domain/interactor/SingleNotificationChipInteractor$notificationChip$1.smali
+4. Konsumen tersebut membaca isAppCurrentlyVisible dan lastAppVisibleTime.
+5. Tidak ditemukan referensi konsumen eksternal lain dalam hasil pencarian pada direktori smali dan smali_classes*.
+
+### Kesimpulan audit
+Berdasarkan cakupan pencarian tersebut, penggunaan AppVisibilityModel yang teridentifikasi di luar repository hanya berada pada jalur SingleNotificationChipInteractor untuk notifikasi chip. Tidak ada dasar dari hasil ini untuk mengubah AppVisibilityModel dalam integrasi iPhone Duo.
+
+### Status
+- [x] Definisi dan pembentukan AppVisibilityModel telah diperiksa.
+- [x] Jalur konsumen notifikasi chip telah diidentifikasi.
+- [x] Pencarian konsumen lain pada smali dan smali_classes* telah dilakukan.
+- [x] Tidak ditemukan konsumen eksternal tambahan dalam hasil pencarian.
+
+### Batasan
+Kesimpulan ini berlaku untuk referensi yang ditemukan oleh pencarian teks pada direktori smali dan smali_classes*. Ini bukan bukti bahwa tidak ada referensi dinamis atau penggunaan melalui mekanisme lain.
+
+### Langkah berikutnya
+Tutup audit konsumen AppVisibilityModel dan lanjutkan penetapan titik integrasi BatteryView dan NetworkView iPhone Duo pada struktur SystemUI asli, dengan mempertahankan komponen bawaan Infinity X.
